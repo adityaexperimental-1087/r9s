@@ -59,11 +59,11 @@
 
     <overheatcontrol>
         <complex>
-            <LTB formula="SKIN*BAT"    temp="455.455" />
-            <LCD formula="SKIN*BAT"    temp="435.435" />
-            <GDMLTB formula="SKIN*BAT" temp="435.445" />
-            <GDM formula="SKIN*BAT"    temp="420.425" />
-            <SS  formula="SKIN*BAT"   temp="520.470" />
+            <LTB formula="SKIN*BAT"    temp="450.440" />
+            <LCD formula="SKIN*BAT"    temp="430.420" />
+            <GDMLTB formula="SKIN*BAT" temp="435.435" />
+            <GDM formula="SKIN*BAT"    temp="420.420" />
+            <SS  formula="SKIN*BAT"   temp="530.480" />
             <DEX formula="LRP2"       temp="470" />
         </complex>
     </overheatcontrol>
@@ -115,6 +115,11 @@
         <component name="CHG+DISPLAY" tempType="CHG2+MEM2">
             <limiter name="Charging" temp="360.360:380.380" value="-1:80" />
         </component>
+
+        <component name="WIFI" tempType="SKIN">
+            <limiter name="WifiTput"    tempType="SKIN" temp="450" p="50" i="2" d="50" unit="0.1" min="200" />
+        </component>
+
     </components>
 
     <scenarios>
@@ -170,14 +175,14 @@
         <scenario name="VtCallControl" tempType="SKIN" priority="3">
             <limiter name="CPUFreqMax"                        value="832000" />
             <limiter name="Brightness" temp="320:340:410:430:450:470:530:550:600" value="-1:224:224:169:142:113:113:104:12" />
-            <limiter name="Charging"   temp="320" value="-1:70:70:20" />
+            <limiter name="Charging"   temp="320"             value="-1:70:70:20" />
             <limiter name="CameraFps"       temp="320" value="-1:1" />
         </scenario>
 
         <scenario name="SecVtCall" tempType="SKIN" priority="3">
             <limiter name="CPUFreqMax"                        value="832000" />
             <limiter name="Brightness" temp="320:340:410:430:450:470:530:550:600" value="-1:224:224:169:142:113:113:104:12" />
-            <limiter name="Charging"   temp="320" value="-1:70:70:20" />
+            <limiter name="Charging"   temp="320"             value="-1:70:70:20" />
             <limiter name="CameraFps"  temp="360"             value="-1:1"            />
         </scenario>
 
@@ -358,7 +363,7 @@
         </scenario>
 
         <scenario_group name="GameThermalCpuControl" tempType="SKIN" priority="1" >
-            <scenario id="-8"  limiter="CPUFreqMax"                     value="832000" />
+            <scenario id="-8"  limiter="CPUFreqMax"                     value="832000"  />
             <scenario id="-7"  limiter="CPUFreqMax" step="0" temp="370:380:400" value="-1:1040000:832000"  />
             <scenario id="-6"  limiter="CPUFreqMax" step="0" temp="370:380:400" value="-1:1768000:1144000" />
             <scenario id="-5"  limiter="CPUFreqMax" step="0" temp="370:380:400" value="-1:1768000:1248000" />
