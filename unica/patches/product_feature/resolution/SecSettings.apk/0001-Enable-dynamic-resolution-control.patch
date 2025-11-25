@@ -1,28 +1,88 @@
-From ae05faf211778de37868a0b0b6d627b170336f65 Mon Sep 17 00:00:00 2001
-From: xfwdrev <74693315+xfwdrev@users.noreply.github.com>
-Date: Mon, 24 Nov 2025 15:33:30 +0800
+From 73ce3d7fb3df20c832117e0c843ea0d5a5df12ce Mon Sep 17 00:00:00 2001
+From: Salvo Giangreco <giangrecosalvo9@gmail.com>
+Date: Mon, 13 Oct 2025 14:55:01 +0200
 Subject: [PATCH] Enable dynamic resolution control
 
-Signed-off-by: xfwdrev <74693315+xfwdrev@users.noreply.github.com>
+UN1CA: this patch is not complete! Please check unica/patches/product_feature/customize.sh for more info.
 ---
+ .../coroutines/JobSupport$Finishing.smali     |    2 +-
  .../android/settings/DisplaySettings$3.smali  |   24 +
  .../android/settings/DisplaySettings$4.smali  |  246 ++-
+ .../Utils$$ExternalSyntheticLambda3.smali     |   54 +-
+ .../Utils$$ExternalSyntheticLambda4.smali     |   38 +
  .../Utils$$ExternalSyntheticOutline0.smali    |   18 +
- .../com/android/settings/Utils.smali          |  124 +-
+ .../com/android/settings/Utils.smali          |  128 +-
+ ...onsAdapter$$ExternalSyntheticLambda1.smali |  222 +++
+ ...onsAdapter$$ExternalSyntheticLambda2.smali |  211 +--
+ ...onsAdapter$$ExternalSyntheticLambda6.smali |  108 ++
+ ...onsAdapter$$ExternalSyntheticLambda8.smali |   80 +
+ ...nageApplications$ApplicationsAdapter.smali |   30 +-
+ .../biometrics/BiometricEnrollActivity.smali  |    2 +-
+ ...ilsAmbientVolumePreferenceController.smali |    2 +-
+ .../settings/bluetooth/BluetoothEnabler.smali |    2 +-
+ ...AudioSharingBasePreferenceController.smali |    2 +-
+ .../AudioStreamsCategoryController.smali      |    2 +-
+ ...AppLocaleAllListPreferenceController.smali |    2 +-
+ ...lePickerBaseListPreferenceController.smali |    2 +-
+ .../SimOnboardingService$initData$1.smali     |    2 +-
+ .../settings/network/apn/ApnSettings.smali    |    2 +-
+ .../modes/SetupInterstitialActivity.smali     |    4 +-
+ .../android/settings/nfc/NfcEnabler.smali     |    2 +-
+ .../taskbar/TaskBarPreferenceController.smali |    2 +-
+ .../ProtectionPromptActivity.smali            |    2 +-
+ .../uwb/UwbPreferenceController.smali         |    2 +-
+ ...zardActivity$InternetResultHandler$1.smali |    2 +-
+ .../mobileap/WifiApSwitchController$1.smali   |    2 +-
+ .../wifi/mobileap/WifiApSwitchEnabler.smali   |    4 +-
+ .../mobileap/WifiApSwitchEnabler1$2.smali     |    2 +-
+ .../wifi/mobileap/WifiApSwitchEnabler1.smali  |    2 +-
+ .../wifi/mobileap/WifiApWarning.smali         |    2 +-
+ .../WifiApAutoHotspotSwitchEnabler.smali      |    2 +-
+ .../WifiApFamilySharingSwitchEnabler.smali    |    2 +-
+ .../WifiApSaAutoHotspotSwitchEnabler.smali    |    2 +-
+ .../WifiApSaFamilySharingSwitchEnabler.smali  |    2 +-
+ .../WifiApConfigurePmfController.smali        |    2 +-
+ ...WifiApConfigureWifiSharingController.smali |    4 +-
+ .../mobileap/utils/WifiApSettingsUtils.smali  |    2 +-
+ .../com/samsung/android/settings/Rune.smali   |    4 +-
+ .../BixbyRoutineActionHandler.smali           |    2 +-
+ .../CheckBluetoothStateActivity$1.smali       |    2 +-
+ ...atelliteNetworksPreferenceController.smali |    2 +-
+ .../datausage/SecBillingCycleManager.smali    |    2 +-
+ .../SecDeviceInfoUtils$Operator.smali         |    4 +-
  .../ScreenResolutionFragment$2$2.smali        |   16 +-
  .../display/ScreenResolutionFragment$2.smali  |   10 +-
  .../display/ScreenResolutionFragment.smali    |   59 +-
  .../display/ScreenZoomSettingsReceiver.smali  |   10 +
  .../settings/display/SecDisplayUtils.smali    |  516 ++++++-
- .../SecScreenZoomPreferenceFragment.smali     |  801 +++++-----
+ .../SecScreenZoomPreferenceFragment.smali     |  805 +++++-----
  .../EasyModePreferenceController.smali        |   71 +-
  ...ScreenResolutionPreferenceController.smali |   31 +-
  ...reenResolutionSingleChoiceController.smali |   31 +-
- .../eternal/provider/items/DisplayItem.smali  | 1354 +++++++++--------
- 14 files changed, 1976 insertions(+), 1335 deletions(-)
+ .../eternal/provider/items/DisplayItem.smali  | 1353 +++++++++--------
+ ...elSamsungAccountPreferenceController.smali |    4 +-
+ .../settings/lockscreen/LockUtils.smali       |    2 +-
+ 57 files changed, 2602 insertions(+), 1543 deletions(-)
+ create mode 100644 smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda4.smali
+ create mode 100644 smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1.smali
+ create mode 100644 smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6.smali
+ create mode 100644 smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8.smali
 
+diff --git a/smali/kotlinx/coroutines/JobSupport$Finishing.smali b/smali/kotlinx/coroutines/JobSupport$Finishing.smali
+index 6461ea33a..7c6bff796 100644
+--- a/smali/kotlinx/coroutines/JobSupport$Finishing.smali
++++ b/smali/kotlinx/coroutines/JobSupport$Finishing.smali
+@@ -329,7 +329,7 @@
+ 
+     const-string v6, ", rootCause="
+ 
+-    invoke-static {v4, v0, v5, v1, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v4, v0, v5, v1, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
 diff --git a/smali_classes2/com/android/settings/DisplaySettings$3.smali b/smali_classes2/com/android/settings/DisplaySettings$3.smali
-index 1d49bec4..934bc442 100644
+index 31d2978ee..c4c524a2a 100644
 --- a/smali_classes2/com/android/settings/DisplaySettings$3.smali
 +++ b/smali_classes2/com/android/settings/DisplaySettings$3.smali
 @@ -13,6 +13,30 @@
@@ -57,7 +117,7 @@ index 1d49bec4..934bc442 100644
  
      move-result-object v0
 diff --git a/smali_classes2/com/android/settings/DisplaySettings$4.smali b/smali_classes2/com/android/settings/DisplaySettings$4.smali
-index 4fc8b3ba..589694e0 100644
+index 3bef1ca6d..ecc7dc018 100644
 --- a/smali_classes2/com/android/settings/DisplaySettings$4.smali
 +++ b/smali_classes2/com/android/settings/DisplaySettings$4.smali
 @@ -132,32 +132,32 @@
@@ -795,8 +855,136 @@ index 4fc8b3ba..589694e0 100644
      :array_0
      .array-data 4
          0x3f000000    # 0.5f
+diff --git a/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda3.smali b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda3.smali
+index df95f152c..b142cc910 100644
+--- a/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda3.smali
++++ b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda3.smali
+@@ -3,36 +3,68 @@
+ .source "qb/101886872 cc50e995e4fc65df429a508d912903f2f35e60315f091e679da7afd461b54de3"
+ 
+ # interfaces
+-.implements Ljava/util/function/Predicate;
++.implements Landroidx/core/view/OnApplyWindowInsetsListener;
+ 
+ 
+ # instance fields
+-.field public final synthetic f$0:Ljava/lang/String;
++.field public final synthetic f$0:Landroidx/fragment/app/FragmentActivity;
+ 
+ 
+ # direct methods
+-.method public synthetic constructor <init>(Ljava/lang/String;)V
++.method public synthetic constructor <init>(Landroidx/fragment/app/FragmentActivity;)V
+     .locals 0
+ 
+     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+-    iput-object p1, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;->f$0:Ljava/lang/String;
++    iput-object p1, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;->f$0:Landroidx/fragment/app/FragmentActivity;
+ 
+     return-void
+ .end method
+ 
+ 
+ # virtual methods
+-.method public final test(Ljava/lang/Object;)Z
+-    .locals 0
++.method public final onApplyWindowInsets(Landroid/view/View;Landroidx/core/view/WindowInsetsCompat;)Landroidx/core/view/WindowInsetsCompat;
++    .locals 2
++
++    iget-object p2, p2, Landroidx/core/view/WindowInsetsCompat;->mImpl:Landroidx/core/view/WindowInsetsCompat$Impl;
++
++    const/16 v0, 0x8f
++
++    invoke-virtual {p2, v0}, Landroidx/core/view/WindowInsetsCompat$Impl;->getInsets(I)Landroidx/core/graphics/Insets;
++
++    move-result-object p2
++
++    iget-object p0, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;->f$0:Landroidx/fragment/app/FragmentActivity;
++
++    invoke-virtual {p0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
++
++    move-result-object p0
++
++    invoke-virtual {p0}, Landroid/view/View;->getRootWindowInsets()Landroid/view/WindowInsets;
++
++    move-result-object p0
++
++    const/4 v0, 0x5
++
++    invoke-virtual {p0, v0}, Landroid/view/WindowInsets;->getInsets(I)Landroid/graphics/Insets;
++
++    move-result-object p0
++
++    iget p0, p0, Landroid/graphics/Insets;->top:I
++
++    iget v0, p2, Landroidx/core/graphics/Insets;->left:I
+ 
+-    iget-object p0, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;->f$0:Ljava/lang/String;
++    iget v1, p2, Landroidx/core/graphics/Insets;->right:I
+ 
+-    check-cast p1, Ljava/lang/String;
++    iget p2, p2, Landroidx/core/graphics/Insets;->bottom:I
+ 
+-    invoke-virtual {p0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    invoke-virtual {p1, v0, p0, v1, p2}, Landroid/view/View;->setPadding(IIII)V
+ 
+-    move-result p0
++    sget-object p0, Landroidx/core/view/WindowInsetsCompat;->CONSUMED:Landroidx/core/view/WindowInsetsCompat;
+ 
+-    return p0
++    return-object p0
+ .end method
+diff --git a/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda4.smali b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda4.smali
+new file mode 100644
+index 000000000..98e354ef3
+--- /dev/null
++++ b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticLambda4.smali
+@@ -0,0 +1,38 @@
++.class public final synthetic Lcom/android/settings/Utils$$ExternalSyntheticLambda4;
++.super Ljava/lang/Object;
++.source "qb/101886872 cc50e995e4fc65df429a508d912903f2f35e60315f091e679da7afd461b54de3"
++
++# interfaces
++.implements Ljava/util/function/Predicate;
++
++
++# instance fields
++.field public final synthetic f$0:Ljava/lang/String;
++
++
++# direct methods
++.method public synthetic constructor <init>(Ljava/lang/String;)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;->f$0:Ljava/lang/String;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final test(Ljava/lang/Object;)Z
++    .locals 0
++
++    iget-object p0, p0, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;->f$0:Ljava/lang/String;
++
++    check-cast p1, Ljava/lang/String;
++
++    invoke-virtual {p0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p0
++
++    return p0
++.end method
 diff --git a/smali_classes2/com/android/settings/Utils$$ExternalSyntheticOutline0.smali b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticOutline0.smali
-index a51b2f69..d50451af 100644
+index b41a7b558..db91848b9 100644
 --- a/smali_classes2/com/android/settings/Utils$$ExternalSyntheticOutline0.smali
 +++ b/smali_classes2/com/android/settings/Utils$$ExternalSyntheticOutline0.smali
 @@ -4,6 +4,24 @@
@@ -825,9 +1013,21 @@ index a51b2f69..d50451af 100644
      .locals 1
  
 diff --git a/smali_classes2/com/android/settings/Utils.smali b/smali_classes2/com/android/settings/Utils.smali
-index 67743e0f..d74a1ef1 100644
+index f1680e464..392f2156a 100644
 --- a/smali_classes2/com/android/settings/Utils.smali
 +++ b/smali_classes2/com/android/settings/Utils.smali
+@@ -4069,9 +4069,9 @@
+ 
+     invoke-static {v1}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+ 
+-    new-instance v2, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;
++    new-instance v2, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;
+ 
+-    invoke-direct {v2, v1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;-><init>(Ljava/lang/String;)V
++    invoke-direct {v2, v1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;-><init>(Ljava/lang/String;)V
+ 
+     invoke-interface {v0, v2}, Ljava/util/stream/Stream;->anyMatch(Ljava/util/function/Predicate;)Z
+ 
 @@ -5552,7 +5552,11 @@
  
      if-nez v0, :cond_2
@@ -1019,8 +1219,1292 @@ index 67743e0f..d74a1ef1 100644
  .end method
  
  .method public static isGuestMode(Landroid/content/Context;)Z
+diff --git a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1.smali b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1.smali
+new file mode 100644
+index 000000000..95bb00791
+--- /dev/null
++++ b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1.smali
+@@ -0,0 +1,222 @@
++.class public final synthetic Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;
++.super Ljava/lang/Object;
++.source "qb/101886872 cc50e995e4fc65df429a508d912903f2f35e60315f091e679da7afd461b54de3"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# instance fields
++.field public final synthetic f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++.field public final synthetic f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
++
++.field public final synthetic f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++    iput-object p2, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
++
++    iput-object p3, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .locals 6
++
++    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++    iget-object v1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
++
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iget-object v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
++
++    invoke-static {v2, v1}, Lcom/android/settingslib/applications/AppUtils;->getIcon(Landroid/content/Context;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_0
++
++    iget-boolean v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->mounted:Z
++
++    if-eqz v3, :cond_0
++
++    iget-object v3, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
++
++    iget-object v4, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v4, v4, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-static {v3, v4}, Lcom/android/settingslib/applications/AppUtils;->isArchived(Landroid/content/Context;Ljava/lang/String;)Z
++
++    move-result v3
++
++    if-nez v3, :cond_0
++
++    new-instance v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;
++
++    const/4 v1, 0x0
++
++    invoke-direct {v0, p0, v2, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++
++    invoke-static {v0}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
++
++    return-void
++
++    :cond_0
++    iget-object v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mManageApplications:Lcom/android/settings/applications/manageapplications/ManageApplications;
++
++    iget-boolean v3, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mIsWorkOnly:Z
++
++    if-nez v3, :cond_2
++
++    iget-boolean v3, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mIsPrivateProfileOnly:Z
++
++    if-eqz v3, :cond_1
++
++    goto :goto_0
++
++    :cond_1
++    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
++
++    invoke-static {v0, v1}, Lcom/android/settingslib/applications/AppUtils;->getIconWithoutCache(Landroid/content/Context;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_5
++
++    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;
++
++    const/4 v2, 0x1
++
++    invoke-direct {v1, p0, v0, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++
++    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
++
++    return-void
++
++    :cond_2
++    :goto_0
++    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
++
++    iget v2, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mWorkUserId:I
++
++    iget-object v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
++
++    move-result-object v4
++
++    if-eqz v4, :cond_3
++
++    const/high16 v5, 0x20000
++
++    :try_start_0
++    invoke-virtual {v4, v3, v5, v2}, Landroid/content/pm/PackageManager;->getPackageInfoAsUser(Ljava/lang/String;II)Landroid/content/pm/PackageInfo;
++
++    move-result-object v3
++    :try_end_0
++    .catch Landroid/content/pm/PackageManager$NameNotFoundException; {:try_start_0 .. :try_end_0} :catch_0
++
++    goto :goto_1
++
++    :catch_0
++    move-exception v4
++
++    const-string v5, " is not installed : "
++
++    invoke-static {v3, v5}, Landroidx/car/app/serialization/Bundler$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    move-result-object v3
++
++    invoke-virtual {v4}, Landroid/content/pm/PackageManager$NameNotFoundException;->getMessage()Ljava/lang/String;
++
++    move-result-object v4
++
++    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v3
++
++    const-string v4, "AppUtils"
++
++    invoke-static {v4, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++
++    const/4 v3, 0x0
++
++    :goto_1
++    if-eqz v3, :cond_3
++
++    goto :goto_2
++
++    :cond_3
++    iget-object v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++
++    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++
++    invoke-static {v0, v2, v3}, Lcom/android/settingslib/applications/AppUtils;->isArchived(Landroid/content/Context;ILjava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_4
++
++    :goto_2
++    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/app/Application;
++
++    invoke-static {v0}, Lcom/android/settingslib/applications/ApplicationsState;->getInstance(Landroid/app/Application;)Lcom/android/settingslib/applications/ApplicationsState;
++
++    move-result-object v0
++
++    iget-object v0, v0, Lcom/android/settingslib/applications/ApplicationsState;->mDrawableFactory:Landroid/util/IconDrawableFactory;
++
++    iget-object v1, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++
++    invoke-virtual {v0, v1}, Landroid/util/IconDrawableFactory;->getBadgedIcon(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    goto :goto_3
++
++    :cond_4
++    const/4 v2, 0x0
++
++    invoke-static {v1, v2}, Lcom/android/settingslib/applications/AppUtils;->setAppEntryMounted(Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Z)V
++
++    const v1, 0x1080c63
++
++    invoke-virtual {v0, v1}, Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable;
++
++    move-result-object v0
++
++    :goto_3
++    if-eqz v0, :cond_5
++
++    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;
++
++    const/4 v2, 0x2
++
++    invoke-direct {v1, p0, v0, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++
++    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
++
++    :cond_5
++    return-void
++.end method
+diff --git a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2.smali b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2.smali
+index 7135a80ef..7a1e42450 100644
+--- a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2.smali
++++ b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2.smali
+@@ -7,24 +7,20 @@
+ 
+ 
+ # instance fields
+-.field public final synthetic f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++.field public final synthetic $r8$classId:I
+ 
+-.field public final synthetic f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
+-
+-.field public final synthetic f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++.field public final synthetic f$0:Ljava/lang/Object;
+ 
+ 
+ # direct methods
+-.method public synthetic constructor <init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
++.method public synthetic constructor <init>(ILjava/lang/Object;)V
+     .locals 0
+ 
+-    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+-
+-    iput-object p1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++    iput p1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->$r8$classId:I
+ 
+-    iput-object p2, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
++    iput-object p2, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$0:Ljava/lang/Object;
+ 
+-    iput-object p3, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+ 
+     return-void
+ .end method
+@@ -32,191 +28,132 @@
+ 
+ # virtual methods
+ .method public final run()V
+-    .locals 6
+-
+-    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
+-
+-    iget-object v1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$1:Lcom/android/settingslib/applications/ApplicationsState$AppEntry;
+-
+-    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
+-
+-    iget-object v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
+-
+-    invoke-static {v2, v1}, Lcom/android/settingslib/applications/AppUtils;->getIcon(Landroid/content/Context;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;)Landroid/graphics/drawable/Drawable;
+-
+-    move-result-object v2
+-
+-    if-eqz v2, :cond_0
+-
+-    iget-boolean v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->mounted:Z
++    .locals 3
+ 
+-    if-eqz v3, :cond_0
++    iget v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->$r8$classId:I
+ 
+-    iget-object v3, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;->f$0:Ljava/lang/Object;
+ 
+-    iget-object v4, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++    packed-switch v0, :pswitch_data_0
+ 
+-    iget-object v4, v4, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++    check-cast p0, Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
+ 
+-    invoke-static {v3, v4}, Lcom/android/settingslib/applications/AppUtils;->isArchived(Landroid/content/Context;Ljava/lang/String;)Z
++    iget-object v0, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
+ 
+-    move-result v3
++    invoke-virtual {v0}, Landroid/view/View;->isPressed()Z
+ 
+-    if-nez v3, :cond_0
++    move-result v0
+ 
+-    new-instance v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;
++    if-eqz v0, :cond_0
+ 
+-    const/4 v1, 0x0
++    iget-object p0, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
+ 
+-    invoke-direct {v0, p0, v2, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++    const/4 v0, 0x0
+ 
+-    invoke-static {v0}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
+-
+-    return-void
++    invoke-virtual {p0, v0}, Landroid/view/View;->setPressed(Z)V
+ 
+     :cond_0
+-    iget-object v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mManageApplications:Lcom/android/settings/applications/manageapplications/ManageApplications;
+-
+-    iget-boolean v3, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mIsWorkOnly:Z
+-
+-    if-nez v3, :cond_2
+-
+-    iget-boolean v3, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mIsPrivateProfileOnly:Z
+-
+-    if-eqz v3, :cond_1
+-
+-    goto :goto_0
+-
+-    :cond_1
+-    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
+-
+-    invoke-static {v0, v1}, Lcom/android/settingslib/applications/AppUtils;->getIconWithoutCache(Landroid/content/Context;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;)Landroid/graphics/drawable/Drawable;
+-
+-    move-result-object v0
+-
+-    if-eqz v0, :cond_5
+-
+-    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;
+-
+-    const/4 v2, 0x2
+-
+-    invoke-direct {v1, p0, v0, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
+-
+-    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
+-
+     return-void
+ 
+-    :cond_2
+-    :goto_0
+-    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mContext:Landroidx/fragment/app/FragmentActivity;
+-
+-    iget v2, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mWorkUserId:I
++    :pswitch_0
++    check-cast p0, Landroid/widget/LinearLayout;
+ 
+-    iget-object v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++    const/4 v0, 0x0
+ 
+-    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++    invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->setPressed(Z)V
+ 
+-    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+-
+-    move-result-object v4
+-
+-    if-eqz v4, :cond_3
+-
+-    const/high16 v5, 0x20000
+-
+-    :try_start_0
+-    invoke-virtual {v4, v3, v5, v2}, Landroid/content/pm/PackageManager;->getPackageInfoAsUser(Ljava/lang/String;II)Landroid/content/pm/PackageInfo;
+-
+-    move-result-object v3
+-    :try_end_0
+-    .catch Landroid/content/pm/PackageManager$NameNotFoundException; {:try_start_0 .. :try_end_0} :catch_0
++    return-void
+ 
+-    goto :goto_1
++    :pswitch_1
++    check-cast p0, Landroid/widget/LinearLayout;
+ 
+-    :catch_0
+-    move-exception v4
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getBackground()Landroid/graphics/drawable/Drawable;
+ 
+-    const-string v5, " is not installed : "
++    move-result-object v0
+ 
+-    invoke-static {v3, v5}, Landroidx/car/app/serialization/Bundler$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
++    if-eqz v0, :cond_1
+ 
+-    move-result-object v3
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getWidth()I
+ 
+-    invoke-virtual {v4}, Landroid/content/pm/PackageManager$NameNotFoundException;->getMessage()Ljava/lang/String;
++    move-result v0
+ 
+-    move-result-object v4
++    div-int/lit8 v0, v0, 0x2
+ 
+-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getHeight()I
+ 
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++    move-result v1
+ 
+-    move-result-object v3
++    div-int/lit8 v1, v1, 0x2
+ 
+-    const-string v4, "AppUtils"
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getBackground()Landroid/graphics/drawable/Drawable;
+ 
+-    invoke-static {v4, v3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
++    move-result-object v2
+ 
+-    const/4 v3, 0x0
++    int-to-float v0, v0
+ 
+-    :goto_1
+-    if-eqz v3, :cond_3
++    int-to-float v1, v1
+ 
+-    goto :goto_2
++    invoke-virtual {v2, v0, v1}, Landroid/graphics/drawable/Drawable;->setHotspot(FF)V
+ 
+-    :cond_3
+-    iget-object v3, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++    :cond_1
++    const/4 v0, 0x1
+ 
+-    iget-object v3, v3, Landroid/content/pm/ApplicationInfo;->packageName:Ljava/lang/String;
++    invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->setPressed(Z)V
+ 
+-    invoke-static {v0, v2, v3}, Lcom/android/settingslib/applications/AppUtils;->isArchived(Landroid/content/Context;ILjava/lang/String;)Z
++    return-void
+ 
+-    move-result v2
++    :pswitch_2
++    check-cast p0, Landroid/widget/LinearLayout;
+ 
+-    if-eqz v2, :cond_4
++    const/4 v0, 0x0
+ 
+-    :goto_2
+-    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++    invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->setPressed(Z)V
+ 
+-    move-result-object v0
++    return-void
+ 
+-    check-cast v0, Landroid/app/Application;
++    :pswitch_3
++    check-cast p0, Landroid/widget/LinearLayout;
+ 
+-    invoke-static {v0}, Lcom/android/settingslib/applications/ApplicationsState;->getInstance(Landroid/app/Application;)Lcom/android/settingslib/applications/ApplicationsState;
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getBackground()Landroid/graphics/drawable/Drawable;
+ 
+     move-result-object v0
+ 
+-    iget-object v0, v0, Lcom/android/settingslib/applications/ApplicationsState;->mDrawableFactory:Landroid/util/IconDrawableFactory;
++    if-eqz v0, :cond_2
+ 
+-    iget-object v1, v1, Lcom/android/settingslib/applications/ApplicationsState$AppEntry;->info:Landroid/content/pm/ApplicationInfo;
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getWidth()I
+ 
+-    invoke-virtual {v0, v1}, Landroid/util/IconDrawableFactory;->getBadgedIcon(Landroid/content/pm/ApplicationInfo;)Landroid/graphics/drawable/Drawable;
++    move-result v0
+ 
+-    move-result-object v0
+-
+-    goto :goto_3
++    div-int/lit8 v0, v0, 0x2
+ 
+-    :cond_4
+-    const/4 v2, 0x0
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getHeight()I
+ 
+-    invoke-static {v1, v2}, Lcom/android/settingslib/applications/AppUtils;->setAppEntryMounted(Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Z)V
++    move-result v1
+ 
+-    const v1, 0x1080c63
++    div-int/lit8 v1, v1, 0x2
+ 
+-    invoke-virtual {v0, v1}, Landroid/content/Context;->getDrawable(I)Landroid/graphics/drawable/Drawable;
++    invoke-virtual {p0}, Landroid/widget/LinearLayout;->getBackground()Landroid/graphics/drawable/Drawable;
+ 
+-    move-result-object v0
++    move-result-object v2
+ 
+-    :goto_3
+-    if-eqz v0, :cond_5
++    int-to-float v0, v0
+ 
+-    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;
++    int-to-float v1, v1
+ 
+-    const/4 v2, 0x1
++    invoke-virtual {v2, v0, v1}, Landroid/graphics/drawable/Drawable;->setHotspot(FF)V
+ 
+-    invoke-direct {v1, p0, v0, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda9;-><init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++    :cond_2
++    const/4 v0, 0x1
+ 
+-    invoke-static {v1}, Lcom/android/settingslib/utils/ThreadUtils;->postOnMainThread(Ljava/lang/Runnable;)V
++    invoke-virtual {p0, v0}, Landroid/widget/LinearLayout;->setPressed(Z)V
+ 
+-    :cond_5
+     return-void
++
++    :pswitch_data_0
++    .packed-switch 0x0
++        :pswitch_3
++        :pswitch_2
++        :pswitch_1
++        :pswitch_0
++    .end packed-switch
+ .end method
+diff --git a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6.smali b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6.smali
+new file mode 100644
+index 000000000..139441834
+--- /dev/null
++++ b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6.smali
+@@ -0,0 +1,108 @@
++.class public final synthetic Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;
++.super Ljava/lang/Object;
++.source "qb/101886872 cc50e995e4fc65df429a508d912903f2f35e60315f091e679da7afd461b54de3"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# instance fields
++.field public final synthetic f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++.field public final synthetic f$1:I
++
++.field public final synthetic f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;ILcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
++    .locals 0
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    iput-object p1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++    iput p2, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$1:I
++
++    iput-object p3, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .locals 5
++
++    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$0:Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;
++
++    iget v1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$1:I
++
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;->f$2:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iget v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mHighlightTargetPosition:I
++
++    const/4 v3, -0x1
++
++    if-eq v2, v3, :cond_1
++
++    iget-object v2, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mManageApplications:Lcom/android/settings/applications/manageapplications/ManageApplications;
++
++    iget v2, v2, Lcom/android/settings/applications/manageapplications/ManageApplications;->mUpdatedListCount:I
++
++    if-ne v1, v2, :cond_1
++
++    iget-object v1, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
++
++    invoke-virtual {v1}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
++
++    move-result-object v1
++
++    if-eqz v1, :cond_0
++
++    iget-object v1, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
++
++    invoke-virtual {v1}, Landroid/view/View;->getWidth()I
++
++    move-result v1
++
++    div-int/lit8 v1, v1, 0x2
++
++    iget-object v2, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
++
++    invoke-virtual {v2}, Landroid/view/View;->getHeight()I
++
++    move-result v2
++
++    div-int/lit8 v2, v2, 0x2
++
++    iget-object v4, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
++
++    invoke-virtual {v4}, Landroid/view/View;->getBackground()Landroid/graphics/drawable/Drawable;
++
++    move-result-object v4
++
++    int-to-float v1, v1
++
++    int-to-float v2, v2
++
++    invoke-virtual {v4, v1, v2}, Landroid/graphics/drawable/Drawable;->setHotspot(FF)V
++
++    :cond_0
++    iget-object p0, p0, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
++
++    const/4 v1, 0x1
++
++    invoke-virtual {p0, v1}, Landroid/view/View;->setPressed(Z)V
++
++    iput v3, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mHighlightTargetPosition:I
++
++    iget-object p0, v0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;->mManageApplications:Lcom/android/settings/applications/manageapplications/ManageApplications;
++
++    const/4 v0, 0x0
++
++    iput-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications;->mHighlightTargetPackageName:Ljava/lang/String;
++
++    :cond_1
++    return-void
++.end method
+diff --git a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8.smali b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8.smali
+new file mode 100644
+index 000000000..c7d1514f4
+--- /dev/null
++++ b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8.smali
+@@ -0,0 +1,80 @@
++.class public final synthetic Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;
++.super Ljava/lang/Object;
++.source "qb/101886872 cc50e995e4fc65df429a508d912903f2f35e60315f091e679da7afd461b54de3"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# instance fields
++.field public final synthetic $r8$classId:I
++
++.field public final synthetic f$0:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++.field public final synthetic f$1:Landroid/graphics/drawable/Drawable;
++
++
++# direct methods
++.method public synthetic constructor <init>(Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;Landroid/graphics/drawable/Drawable;I)V
++    .locals 0
++
++    iput p3, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->$r8$classId:I
++
++    iput-object p1, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$0:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iput-object p2, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$1:Landroid/graphics/drawable/Drawable;
++
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .locals 1
++
++    iget v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->$r8$classId:I
++
++    packed-switch v0, :pswitch_data_0
++
++    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$0:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$1:Landroid/graphics/drawable/Drawable;
++
++    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;->mAppIcon:Landroid/widget/ImageView;
++
++    invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    return-void
++
++    :pswitch_0
++    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$0:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$1:Landroid/graphics/drawable/Drawable;
++
++    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;->mAppIcon:Landroid/widget/ImageView;
++
++    invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    return-void
++
++    :pswitch_1
++    iget-object v0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$0:Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;
++
++    iget-object p0, p0, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda8;->f$1:Landroid/graphics/drawable/Drawable;
++
++    iget-object v0, v0, Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;->mAppIcon:Landroid/widget/ImageView;
++
++    invoke-virtual {v0, p0}, Landroid/widget/ImageView;->setImageDrawable(Landroid/graphics/drawable/Drawable;)V
++
++    return-void
++
++    nop
++
++    :pswitch_data_0
++    .packed-switch 0x0
++        :pswitch_1
++        :pswitch_0
++    .end packed-switch
++.end method
+diff --git a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter.smali b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter.smali
+index aca35c8ed..09a3ac86f 100644
+--- a/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter.smali
++++ b/smali_classes2/com/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter.smali
+@@ -1113,9 +1113,9 @@
+ 
+     iget-object p2, p1, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
+ 
+-    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda7;
++    new-instance v1, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;
+ 
+-    invoke-direct {v1, p0, v0, p1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda7;-><init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;ILcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
++    invoke-direct {v1, p0, v0, p1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda6;-><init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;ILcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
+ 
+     const-wide/16 v2, 0x258
+ 
+@@ -1123,11 +1123,11 @@
+ 
+     iget-object p0, p1, Landroidx/recyclerview/widget/RecyclerView$ViewHolder;->itemView:Landroid/view/View;
+ 
+-    new-instance p2, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;
++    new-instance p2, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
+ 
+     const/4 v0, 0x4
+ 
+-    invoke-direct {p2, v0, p1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;-><init>(ILjava/lang/Object;)V
++    invoke-direct {p2, v0, p1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(ILjava/lang/Object;)V
+ 
+     const-wide/16 v0, 0x2ee
+ 
+@@ -1603,19 +1603,19 @@
+ 
+     check-cast v1, Landroid/widget/LinearLayout;
+ 
+-    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;
++    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
+ 
+     const/4 v13, 0x0
+ 
+-    invoke-direct {v3, v13, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;-><init>(ILjava/lang/Object;)V
++    invoke-direct {v3, v13, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(ILjava/lang/Object;)V
+ 
+     invoke-virtual {v1, v3, v11, v12}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
+ 
+-    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;
++    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
+ 
+     const/4 v11, 0x1
+ 
+-    invoke-direct {v3, v11, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;-><init>(ILjava/lang/Object;)V
++    invoke-direct {v3, v11, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(ILjava/lang/Object;)V
+ 
+     invoke-virtual {v1, v3, v6, v7}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
+ 
+@@ -1642,19 +1642,19 @@
+ 
+     check-cast v1, Landroid/widget/LinearLayout;
+ 
+-    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;
++    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
+ 
+     const/4 v13, 0x2
+ 
+-    invoke-direct {v3, v13, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;-><init>(ILjava/lang/Object;)V
++    invoke-direct {v3, v13, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(ILjava/lang/Object;)V
+ 
+     invoke-virtual {v1, v3, v11, v12}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
+ 
+-    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;
++    new-instance v3, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
+ 
+     const/4 v11, 0x3
+ 
+-    invoke-direct {v3, v11, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda3;-><init>(ILjava/lang/Object;)V
++    invoke-direct {v3, v11, v1}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(ILjava/lang/Object;)V
+ 
+     invoke-virtual {v1, v3, v6, v7}, Landroid/widget/LinearLayout;->postDelayed(Ljava/lang/Runnable;J)Z
+ 
+@@ -2101,9 +2101,9 @@
+     invoke-virtual {v11, v12}, Landroid/widget/TextView;->setContentDescription(Ljava/lang/CharSequence;)V
+ 
+     :goto_6
+-    new-instance v11, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;
++    new-instance v11, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;
+ 
+-    invoke-direct {v11, v0, v5, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda2;-><init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
++    invoke-direct {v11, v0, v5, v2}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticLambda1;-><init>(Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter;Lcom/android/settingslib/applications/ApplicationsState$AppEntry;Lcom/android/settings/applications/manageapplications/ApplicationViewHolder;)V
+ 
+     invoke-static {v11}, Lcom/android/settingslib/utils/ThreadUtils;->postOnBackgroundThread(Ljava/lang/Runnable;)Lcom/google/common/util/concurrent/ListenableFuture;
+ 
+@@ -5270,7 +5270,7 @@
+ 
+     const-string v10, "], [admin null? "
+ 
+-    invoke-static {v4, v5, v9, p1, v10}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v4, v5, v9, p1, v10}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object p1
+ 
+diff --git a/smali_classes2/com/android/settings/biometrics/BiometricEnrollActivity.smali b/smali_classes2/com/android/settings/biometrics/BiometricEnrollActivity.smali
+index b2a1649be..046fa1531 100644
+--- a/smali_classes2/com/android/settings/biometrics/BiometricEnrollActivity.smali
++++ b/smali_classes2/com/android/settings/biometrics/BiometricEnrollActivity.smali
+@@ -643,7 +643,7 @@
+ 
+     const-string v5, ", hasFeatureFace: "
+ 
+-    invoke-static {v10, v14, v9, v15, v5}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v10, v14, v9, v15, v5}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes2/com/android/settings/bluetooth/BluetoothDetailsAmbientVolumePreferenceController.smali b/smali_classes2/com/android/settings/bluetooth/BluetoothDetailsAmbientVolumePreferenceController.smali
+index dcdc4a2b6..2a32c657a 100644
+--- a/smali_classes2/com/android/settings/bluetooth/BluetoothDetailsAmbientVolumePreferenceController.smali
++++ b/smali_classes2/com/android/settings/bluetooth/BluetoothDetailsAmbientVolumePreferenceController.smali
+@@ -177,7 +177,7 @@
+ 
+     const-string v6, ", hasAmbientControl="
+ 
+-    invoke-static {v4, v1, v5, v0, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v4, v1, v5, v0, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v4
+ 
+diff --git a/smali_classes2/com/android/settings/bluetooth/BluetoothEnabler.smali b/smali_classes2/com/android/settings/bluetooth/BluetoothEnabler.smali
+index bb3453656..35ea73625 100644
+--- a/smali_classes2/com/android/settings/bluetooth/BluetoothEnabler.smali
++++ b/smali_classes2/com/android/settings/bluetooth/BluetoothEnabler.smali
+@@ -851,7 +851,7 @@
+ 
+     const-string v4, ", mPolicyEnabled = "
+ 
+-    invoke-static {v2, p1, v3, v1, v4}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v2, p1, v3, v1, v4}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v2
+ 
+diff --git a/smali_classes2/com/android/settings/connecteddevice/audiosharing/AudioSharingBasePreferenceController.smali b/smali_classes2/com/android/settings/connecteddevice/audiosharing/AudioSharingBasePreferenceController.smali
+index 60d9f16f8..cf4fb57e2 100644
+--- a/smali_classes2/com/android/settings/connecteddevice/audiosharing/AudioSharingBasePreferenceController.smali
++++ b/smali_classes2/com/android/settings/connecteddevice/audiosharing/AudioSharingBasePreferenceController.smali
+@@ -183,7 +183,7 @@
+ 
+     const-string v7, ", isBroadcasting = "
+ 
+-    invoke-static {v5, v0, v6, v2, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, v2, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes2/com/android/settings/connecteddevice/audiosharing/audiostreams/AudioStreamsCategoryController.smali b/smali_classes2/com/android/settings/connecteddevice/audiosharing/audiostreams/AudioStreamsCategoryController.smali
+index b0888755c..4e4f5f361 100644
+--- a/smali_classes2/com/android/settings/connecteddevice/audiosharing/audiostreams/AudioStreamsCategoryController.smali
++++ b/smali_classes2/com/android/settings/connecteddevice/audiosharing/audiostreams/AudioStreamsCategoryController.smali
+@@ -176,7 +176,7 @@
+ 
+     const-string v3, " is BT on : "
+ 
+-    invoke-static {v0, v7, v2, v6, v3}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v0, v7, v2, v6, v3}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes2/com/android/settings/localepicker/AppLocaleAllListPreferenceController.smali b/smali_classes2/com/android/settings/localepicker/AppLocaleAllListPreferenceController.smali
+index 155ed5563..904dc8307 100644
+--- a/smali_classes2/com/android/settings/localepicker/AppLocaleAllListPreferenceController.smali
++++ b/smali_classes2/com/android/settings/localepicker/AppLocaleAllListPreferenceController.smali
+@@ -792,7 +792,7 @@
+ 
+     const-string v6, ", mayHaveDifferentNumberingSystem = "
+ 
+-    invoke-static {p1, v0, v5, v1, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {p1, v0, v5, v1, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object p1
+ 
+diff --git a/smali_classes2/com/android/settings/localepicker/LocalePickerBaseListPreferenceController.smali b/smali_classes2/com/android/settings/localepicker/LocalePickerBaseListPreferenceController.smali
+index 9a2d36e3b..da050048f 100644
+--- a/smali_classes2/com/android/settings/localepicker/LocalePickerBaseListPreferenceController.smali
++++ b/smali_classes2/com/android/settings/localepicker/LocalePickerBaseListPreferenceController.smali
+@@ -1192,7 +1192,7 @@
+ 
+     const-string v7, ", mayHaveDifferentNumberingSystem = "
+ 
+-    invoke-static {v5, v0, v6, v1, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, v1, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes2/com/android/settings/network/SimOnboardingService$initData$1.smali b/smali_classes2/com/android/settings/network/SimOnboardingService$initData$1.smali
+index 4e60fd876..290483d16 100644
+--- a/smali_classes2/com/android/settings/network/SimOnboardingService$initData$1.smali
++++ b/smali_classes2/com/android/settings/network/SimOnboardingService$initData$1.smali
+@@ -221,7 +221,7 @@
+ 
+     const-string v7, ", targetPrimarySimCalls: "
+ 
+-    invoke-static {v5, v0, v6, v2, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, v2, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes2/com/android/settings/network/apn/ApnSettings.smali b/smali_classes2/com/android/settings/network/apn/ApnSettings.smali
+index 6ed16264c..b9b6eeb5b 100644
+--- a/smali_classes2/com/android/settings/network/apn/ApnSettings.smali
++++ b/smali_classes2/com/android/settings/network/apn/ApnSettings.smali
+@@ -1059,7 +1059,7 @@
+ 
+     const-string v9, ", supportVowifi = "
+ 
+-    invoke-static {v12, v11, v7, v2, v9}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v12, v11, v7, v2, v9}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v7
+ 
+diff --git a/smali_classes2/com/android/settings/notification/modes/SetupInterstitialActivity.smali b/smali_classes2/com/android/settings/notification/modes/SetupInterstitialActivity.smali
+index af5a5470a..0c6b677ea 100644
+--- a/smali_classes2/com/android/settings/notification/modes/SetupInterstitialActivity.smali
++++ b/smali_classes2/com/android/settings/notification/modes/SetupInterstitialActivity.smali
+@@ -45,9 +45,9 @@
+ 
+     move-result-object v0
+ 
+-    new-instance v1, Lcom/android/settings/Utils$$ExternalSyntheticLambda2;
++    new-instance v1, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;
+ 
+-    invoke-direct {v1, p0}, Lcom/android/settings/Utils$$ExternalSyntheticLambda2;-><init>(Landroidx/fragment/app/FragmentActivity;)V
++    invoke-direct {v1, p0}, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;-><init>(Landroidx/fragment/app/FragmentActivity;)V
+ 
+     sget-object v2, Landroidx/core/view/ViewCompat;->sViewPropertyAnimatorMap:Ljava/util/WeakHashMap;
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/nfc/NfcEnabler.smali b/smali_classes3/com/samsung/android/settings/nfc/NfcEnabler.smali
+index 775276b4d..df5387332 100644
+--- a/smali_classes3/com/samsung/android/settings/nfc/NfcEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/nfc/NfcEnabler.smali
+@@ -1170,7 +1170,7 @@
+ 
+     const-string v7, " felicaRemoteLock = "
+ 
+-    invoke-static {v5, v0, v6, p0, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, p0, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/taskbar/TaskBarPreferenceController.smali b/smali_classes3/com/samsung/android/settings/taskbar/TaskBarPreferenceController.smali
+index eba231ef1..f2f6cc644 100644
+--- a/smali_classes3/com/samsung/android/settings/taskbar/TaskBarPreferenceController.smali
++++ b/smali_classes3/com/samsung/android/settings/taskbar/TaskBarPreferenceController.smali
+@@ -273,7 +273,7 @@
+ 
+     const-string v8, " isSamsungLauncher: "
+ 
+-    invoke-static {v6, v0, v7, v3, v8}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v6, v0, v7, v3, v8}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v6
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/theftprotection/ProtectionPromptActivity.smali b/smali_classes3/com/samsung/android/settings/theftprotection/ProtectionPromptActivity.smali
+index 4abfd43f1..2824c1e02 100644
+--- a/smali_classes3/com/samsung/android/settings/theftprotection/ProtectionPromptActivity.smali
++++ b/smali_classes3/com/samsung/android/settings/theftprotection/ProtectionPromptActivity.smali
+@@ -398,7 +398,7 @@
+ 
+     const-string v7, ", timeDelay="
+ 
+-    invoke-static {v5, v0, v6, v4, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, v4, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/uwb/UwbPreferenceController.smali b/smali_classes3/com/samsung/android/settings/uwb/UwbPreferenceController.smali
+index c25fa8ed8..d6ebc6156 100644
+--- a/smali_classes3/com/samsung/android/settings/uwb/UwbPreferenceController.smali
++++ b/smali_classes3/com/samsung/android/settings/uwb/UwbPreferenceController.smali
+@@ -236,7 +236,7 @@
+ 
+     const-string v4, " isMenuUnavailable: "
+ 
+-    invoke-static {v2, v0, v3, v1, v4}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v2, v0, v3, v1, v4}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/WifiSetupWizardActivity$InternetResultHandler$1.smali b/smali_classes3/com/samsung/android/settings/wifi/WifiSetupWizardActivity$InternetResultHandler$1.smali
+index 48b0f8e41..1a11ea4c4 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/WifiSetupWizardActivity$InternetResultHandler$1.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/WifiSetupWizardActivity$InternetResultHandler$1.smali
+@@ -276,7 +276,7 @@
+ 
+     const-string v6, "/"
+ 
+-    invoke-static {v3, v5, v6, v1, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v5, v6, v1, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v3
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchController$1.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchController$1.smali
+index 6bffc7f61..a08ac0685 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchController$1.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchController$1.smali
+@@ -78,7 +78,7 @@
+ 
+     const-string v3, ", isProgressing: "
+ 
+-    invoke-static {v1, p1, v2, p2, v3}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v1, p1, v2, p2, v3}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v1
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler.smali
+index f4e5dd788..7eb42d5b4 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler.smali
+@@ -382,7 +382,7 @@
+ 
+     const-string v7, ", isP2pDialogCanBeShown: "
+ 
+-    invoke-static {v5, v0, v6, v1, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v0, v6, v1, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+@@ -4195,7 +4195,7 @@
+ 
+     const-string v13, ", mWifiApAllowed: "
+ 
+-    invoke-static {v3, v5, v12, v2, v13}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v5, v12, v2, v13}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v3
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1$2.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1$2.smali
+index 5e3fbaad9..d4100d84b 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1$2.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1$2.smali
+@@ -90,7 +90,7 @@
+ 
+     const-string v0, ", "
+ 
+-    invoke-static {p0, p1, v0, p2, v0}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {p0, p1, v0, p2, v0}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object p0
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1.smali
+index ed6673ba4..5e907b0bb 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApSwitchEnabler1.smali
+@@ -2076,7 +2076,7 @@
+ 
+     const-string v10, ", isHotspotEnabled: "
+ 
+-    invoke-static {v3, v1, v9, v5, v10}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v1, v9, v5, v10}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v1
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApWarning.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApWarning.smali
+index ec48e7cd6..17f9dde29 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApWarning.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/WifiApWarning.smali
+@@ -364,7 +364,7 @@
+ 
+     const-string v8, ", isP2pDialogCanBeShown: "
+ 
+-    invoke-static {v6, v1, v7, v2, v8}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v6, v1, v7, v2, v8}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v1
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApAutoHotspotSwitchEnabler.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApAutoHotspotSwitchEnabler.smali
+index a097de77b..d2a18e090 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApAutoHotspotSwitchEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApAutoHotspotSwitchEnabler.smali
+@@ -565,7 +565,7 @@
+ 
+     const-string v14, ", isWifiSharingBlocked : "
+ 
+-    invoke-static {v15, v2, v13, v3, v14}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v15, v2, v13, v3, v14}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v13
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApFamilySharingSwitchEnabler.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApFamilySharingSwitchEnabler.smali
+index 57e25d1c4..18a3c85cc 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApFamilySharingSwitchEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/WifiApFamilySharingSwitchEnabler.smali
+@@ -693,7 +693,7 @@
+ 
+     const-string v11, ", isSimDisabled : "
+ 
+-    invoke-static {v5, v1, v8, v2, v11}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v1, v8, v2, v11}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaAutoHotspotSwitchEnabler.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaAutoHotspotSwitchEnabler.smali
+index 2b3886b20..f228b1bc0 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaAutoHotspotSwitchEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaAutoHotspotSwitchEnabler.smali
+@@ -487,7 +487,7 @@
+ 
+     const-string v10, ", isNetworkDisconnected : "
+ 
+-    invoke-static {v8, v0, v9, v1, v10}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v8, v0, v9, v1, v10}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v8
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaFamilySharingSwitchEnabler.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaFamilySharingSwitchEnabler.smali
+index 3cc88e051..9ff1b7c45 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaFamilySharingSwitchEnabler.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/autohotspot/safamily/WifiApSaFamilySharingSwitchEnabler.smali
+@@ -202,7 +202,7 @@
+ 
+     const-string v13, ", isNetworkDisconnected : "
+ 
+-    invoke-static {v11, v0, v12, v1, v13}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v11, v0, v12, v1, v13}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v11
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigurePmfController.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigurePmfController.smali
+index 0713eb9bd..836e89741 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigurePmfController.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigurePmfController.smali
+@@ -295,7 +295,7 @@
+ 
+     const-string v5, "Is value modified: "
+ 
+-    invoke-static {v3, v0, v4, p0, v5}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v0, v4, p0, v5}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object p0
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureWifiSharingController.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureWifiSharingController.smali
+index ef59a0efc..2a33da5ee 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureWifiSharingController.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/configure/WifiApConfigureWifiSharingController.smali
+@@ -420,7 +420,7 @@
+ 
+     const-string v9, "isWifiSharingDisabledByB2B "
+ 
+-    invoke-static {v7, p1, v8, v2, v9}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v7, p1, v8, v2, v9}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object p1
+ 
+@@ -451,7 +451,7 @@
+ 
+     const-string v7, ",wifisharing:"
+ 
+-    invoke-static {v3, p1, v5, v0, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, p1, v5, v0, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v3
+ 
+diff --git a/smali_classes3/com/samsung/android/settings/wifi/mobileap/utils/WifiApSettingsUtils.smali b/smali_classes3/com/samsung/android/settings/wifi/mobileap/utils/WifiApSettingsUtils.smali
+index 2d4ca1208..17fb89b77 100644
+--- a/smali_classes3/com/samsung/android/settings/wifi/mobileap/utils/WifiApSettingsUtils.smali
++++ b/smali_classes3/com/samsung/android/settings/wifi/mobileap/utils/WifiApSettingsUtils.smali
+@@ -426,7 +426,7 @@
+ 
+     const-string v6, ",  hasTransportCellular: "
+ 
+-    invoke-static {v4, v1, v5, v2, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v4, v1, v5, v2, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v2
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/Rune.smali b/smali_classes4/com/samsung/android/settings/Rune.smali
+index ef70ec6ef..d315c7c9b 100644
+--- a/smali_classes4/com/samsung/android/settings/Rune.smali
++++ b/smali_classes4/com/samsung/android/settings/Rune.smali
+@@ -3073,7 +3073,7 @@
+ 
+     const-string v5, ", "
+ 
+-    invoke-static {v3, v0, v4, v1, v5}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v0, v4, v1, v5}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v3
+ 
+@@ -4066,7 +4066,7 @@
+ 
+     const-string v6, " /mainenanceMode : "
+ 
+-    invoke-static {v4, v0, v5, v1, v6}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v4, v0, v5, v1, v6}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v4
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/bixbyroutinehandler/BixbyRoutineActionHandler.smali b/smali_classes4/com/samsung/android/settings/bixbyroutinehandler/BixbyRoutineActionHandler.smali
+index 9e4909884..8455c134f 100644
+--- a/smali_classes4/com/samsung/android/settings/bixbyroutinehandler/BixbyRoutineActionHandler.smali
++++ b/smali_classes4/com/samsung/android/settings/bixbyroutinehandler/BixbyRoutineActionHandler.smali
+@@ -2053,7 +2053,7 @@
+ 
+     const-string v4, " recovery Face : "
+ 
+-    invoke-static {v0, v8, v2, v6, v4}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v0, v8, v2, v6, v4}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v0
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/bluetooth/CheckBluetoothStateActivity$1.smali b/smali_classes4/com/samsung/android/settings/bluetooth/CheckBluetoothStateActivity$1.smali
+index be57f9632..5a673b8ef 100644
+--- a/smali_classes4/com/samsung/android/settings/bluetooth/CheckBluetoothStateActivity$1.smali
++++ b/smali_classes4/com/samsung/android/settings/bluetooth/CheckBluetoothStateActivity$1.smali
+@@ -87,7 +87,7 @@
+ 
+     const-string v5, ", occluded = "
+ 
+-    invoke-static {v3, p1, v4, v2, v5}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, p1, v4, v2, v5}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v3
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/connection/SecSatelliteNetworksPreferenceController.smali b/smali_classes4/com/samsung/android/settings/connection/SecSatelliteNetworksPreferenceController.smali
+index 21ee1ebb6..fe95f61b3 100644
+--- a/smali_classes4/com/samsung/android/settings/connection/SecSatelliteNetworksPreferenceController.smali
++++ b/smali_classes4/com/samsung/android/settings/connection/SecSatelliteNetworksPreferenceController.smali
+@@ -527,7 +527,7 @@
+ 
+     const-string v4, ", smsServiceSupported="
+ 
+-    invoke-static {v1, p1, v3, v0, v4}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v1, p1, v3, v0, v4}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v1
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/datausage/SecBillingCycleManager.smali b/smali_classes4/com/samsung/android/settings/datausage/SecBillingCycleManager.smali
+index e08afed37..1bb325832 100644
+--- a/smali_classes4/com/samsung/android/settings/datausage/SecBillingCycleManager.smali
++++ b/smali_classes4/com/samsung/android/settings/datausage/SecBillingCycleManager.smali
+@@ -217,7 +217,7 @@
+ 
+     const-string v5, " hasSim : "
+ 
+-    invoke-static {v3, v2, v4, v1, v5}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v3, v2, v4, v1, v5}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v1
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils$Operator.smali b/smali_classes4/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils$Operator.smali
+index 7e91835ea..35c0282e7 100644
+--- a/smali_classes4/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils$Operator.smali
++++ b/smali_classes4/com/samsung/android/settings/deviceinfo/SecDeviceInfoUtils$Operator.smali
+@@ -123,9 +123,9 @@
+ 
+     invoke-static {p1}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+ 
+-    new-instance v0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;
++    new-instance v0, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;
+ 
+-    invoke-direct {v0, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;-><init>(Ljava/lang/String;)V
++    invoke-direct {v0, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;-><init>(Ljava/lang/String;)V
+ 
+     invoke-interface {p0, v0}, Ljava/util/stream/Stream;->anyMatch(Ljava/util/function/Predicate;)Z
+ 
 diff --git a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2$2.smali b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2$2.smali
-index 5f12e24c..81c33f2c 100644
+index 4b96531ec..c3ebd858f 100644
 --- a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2$2.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2$2.smali
 @@ -30,15 +30,21 @@
@@ -1051,7 +2535,7 @@ index 5f12e24c..81c33f2c 100644
      iget-object p1, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2$2;->this$1:Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;
  
 diff --git a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali
-index a289311b..7b7f2a91 100644
+index 86900e44f..cf7a4c206 100644
 --- a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment$2.smali
 @@ -229,13 +229,17 @@
@@ -1076,7 +2560,7 @@ index a289311b..7b7f2a91 100644
      iget-object v0, p0, Lcom/samsung/android/settings/display/ScreenResolutionFragment$2;->this$0:Lcom/samsung/android/settings/display/ScreenResolutionFragment;
  
 diff --git a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali
-index e384b988..3b2bcd38 100644
+index b3b5b6482..1df9e7143 100644
 --- a/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/ScreenResolutionFragment.smali
 @@ -312,15 +312,21 @@
@@ -1172,7 +2656,7 @@ index e384b988..3b2bcd38 100644
  .end method
  
 diff --git a/smali_classes4/com/samsung/android/settings/display/ScreenZoomSettingsReceiver.smali b/smali_classes4/com/samsung/android/settings/display/ScreenZoomSettingsReceiver.smali
-index 37dac7dd..a49abc9f 100644
+index 019d89769..5e4f59a51 100644
 --- a/smali_classes4/com/samsung/android/settings/display/ScreenZoomSettingsReceiver.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/ScreenZoomSettingsReceiver.smali
 @@ -137,6 +137,10 @@
@@ -1200,7 +2684,7 @@ index 37dac7dd..a49abc9f 100644
  
      move-result-object p2
 diff --git a/smali_classes4/com/samsung/android/settings/display/SecDisplayUtils.smali b/smali_classes4/com/samsung/android/settings/display/SecDisplayUtils.smali
-index 68d203ee..4aa5c904 100644
+index 989a019bc..83c79ea09 100644
 --- a/smali_classes4/com/samsung/android/settings/display/SecDisplayUtils.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/SecDisplayUtils.smali
 @@ -2584,6 +2584,14 @@
@@ -1906,7 +3390,7 @@ index 68d203ee..4aa5c904 100644
      invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
  
 diff --git a/smali_classes4/com/samsung/android/settings/display/SecScreenZoomPreferenceFragment.smali b/smali_classes4/com/samsung/android/settings/display/SecScreenZoomPreferenceFragment.smali
-index 178b3402..1cf9b6d7 100644
+index 35804e2dd..9908cf72f 100644
 --- a/smali_classes4/com/samsung/android/settings/display/SecScreenZoomPreferenceFragment.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/SecScreenZoomPreferenceFragment.smali
 @@ -155,33 +155,35 @@
@@ -3495,8 +4979,20 @@ index 178b3402..1cf9b6d7 100644
  .end method
  
  .method public final getHierarchicalParentFragment(Landroid/content/Context;)Ljava/lang/String;
+@@ -1743,9 +1768,9 @@
+ 
+     move-result-object v0
+ 
+-    new-instance v1, Lcom/android/settings/Utils$$ExternalSyntheticLambda2;
++    new-instance v1, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;
+ 
+-    invoke-direct {v1, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda2;-><init>(Landroidx/fragment/app/FragmentActivity;)V
++    invoke-direct {v1, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;-><init>(Landroidx/fragment/app/FragmentActivity;)V
+ 
+     sget-object p1, Landroidx/core/view/ViewCompat;->sViewPropertyAnimatorMap:Ljava/util/WeakHashMap;
+ 
 diff --git a/smali_classes4/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali b/smali_classes4/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
-index 8260fb90..9c075447 100644
+index b05c484eb..accb4ebf2 100644
 --- a/smali_classes4/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/controller/EasyModePreferenceController.smali
 @@ -102,9 +102,9 @@
@@ -3621,7 +5117,7 @@ index 8260fb90..9c075447 100644
  
      sget-object p1, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
 diff --git a/smali_classes4/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali b/smali_classes4/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
-index 87a5131e..89d4265b 100644
+index 4b011133a..dfac4a863 100644
 --- a/smali_classes4/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/controller/ScreenResolutionPreferenceController.smali
 @@ -143,11 +143,36 @@
@@ -3665,7 +5161,7 @@ index 87a5131e..89d4265b 100644
      return p0
  .end method
 diff --git a/smali_classes4/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali b/smali_classes4/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali
-index 00757c8f..3324c3d6 100644
+index 7e9265ceb..a28272685 100644
 --- a/smali_classes4/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali
 +++ b/smali_classes4/com/samsung/android/settings/display/controller/SecScreenResolutionSingleChoiceController.smali
 @@ -510,11 +510,36 @@
@@ -3709,18 +5205,10 @@ index 00757c8f..3324c3d6 100644
      return p0
  .end method
 diff --git a/smali_classes4/com/samsung/android/settings/eternal/provider/items/DisplayItem.smali b/smali_classes4/com/samsung/android/settings/eternal/provider/items/DisplayItem.smali
-index 627d8dc0..e95c22a1 100644
+index 0eae8a1b2..ade6b2647 100644
 --- a/smali_classes4/com/samsung/android/settings/eternal/provider/items/DisplayItem.smali
 +++ b/smali_classes4/com/samsung/android/settings/eternal/provider/items/DisplayItem.smali
-@@ -1,7 +1,6 @@
- .class public final Lcom/samsung/android/settings/eternal/provider/items/DisplayItem;
- .super Ljava/lang/Object;
- .source "qb/102402853 3d3d8309a151f6972ea63f9bc60ea724a885f3fdd97b8102c3e7273e3e79f90e"
--
- # interfaces
- .implements Lcom/samsung/android/settings/eternal/provider/items/Recoverable;
- 
-@@ -58,6 +57,86 @@
+@@ -58,6 +58,86 @@
      return-object p0
  .end method
  
@@ -3807,7 +5295,7 @@ index 627d8dc0..e95c22a1 100644
  
  # virtual methods
  .method public final getTestScenes(Landroid/content/Context;Ljava/lang/String;)Ljava/util/List;
-@@ -739,15 +818,19 @@
+@@ -739,15 +819,19 @@
      return-object v6
  
      :pswitch_2
@@ -3831,7 +5319,7 @@ index 627d8dc0..e95c22a1 100644
  
      return-object v6
  
-@@ -2429,6 +2512,8 @@
+@@ -2429,6 +2513,8 @@
  
      return-object v6
  
@@ -3840,7 +5328,7 @@ index 627d8dc0..e95c22a1 100644
      :sswitch_data_0
      .sparse-switch
          -0x7fd88b6c -> :sswitch_22
-@@ -2614,21 +2699,21 @@
+@@ -2614,21 +2700,21 @@
  
      const-string/jumbo v8, "turnOnAsScheduledEnd"
  
@@ -3870,7 +5358,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-object/from16 v22, v7
  
-@@ -2646,7 +2731,7 @@
+@@ -2646,7 +2732,7 @@
  
      const-string v8, "Device not support TaskBar"
  
@@ -3879,7 +5367,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-virtual {v1}, Ljava/lang/String;->hashCode()I
  
-@@ -2660,9 +2745,9 @@
+@@ -2660,9 +2746,9 @@
      goto/16 :goto_2
  
      :sswitch_0
@@ -3891,7 +5379,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2676,9 +2761,9 @@
+@@ -2676,9 +2762,9 @@
      goto/16 :goto_2
  
      :sswitch_1
@@ -3903,7 +5391,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2692,9 +2777,9 @@
+@@ -2692,9 +2778,9 @@
      goto/16 :goto_2
  
      :sswitch_2
@@ -3915,7 +5403,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2708,9 +2793,9 @@
+@@ -2708,9 +2794,9 @@
      goto/16 :goto_2
  
      :sswitch_3
@@ -3927,7 +5415,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2724,9 +2809,9 @@
+@@ -2724,9 +2810,9 @@
      goto/16 :goto_2
  
      :sswitch_4
@@ -3939,7 +5427,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2740,9 +2825,9 @@
+@@ -2740,9 +2826,9 @@
      goto/16 :goto_2
  
      :sswitch_5
@@ -3951,7 +5439,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2756,9 +2841,9 @@
+@@ -2756,9 +2842,9 @@
      goto/16 :goto_2
  
      :sswitch_6
@@ -3963,7 +5451,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2772,9 +2857,9 @@
+@@ -2772,9 +2858,9 @@
      goto/16 :goto_2
  
      :sswitch_7
@@ -3975,7 +5463,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2788,9 +2873,9 @@
+@@ -2788,9 +2874,9 @@
      goto/16 :goto_2
  
      :sswitch_8
@@ -3987,7 +5475,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2804,9 +2889,9 @@
+@@ -2804,9 +2890,9 @@
      goto/16 :goto_2
  
      :sswitch_9
@@ -3999,7 +5487,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2820,9 +2905,9 @@
+@@ -2820,9 +2906,9 @@
      goto/16 :goto_2
  
      :sswitch_a
@@ -4011,7 +5499,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2836,9 +2921,9 @@
+@@ -2836,9 +2922,9 @@
      goto/16 :goto_2
  
      :sswitch_b
@@ -4023,7 +5511,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2852,9 +2937,9 @@
+@@ -2852,9 +2938,9 @@
      goto/16 :goto_2
  
      :sswitch_c
@@ -4035,7 +5523,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2868,9 +2953,9 @@
+@@ -2868,9 +2954,9 @@
      goto/16 :goto_2
  
      :sswitch_d
@@ -4047,7 +5535,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2884,9 +2969,9 @@
+@@ -2884,9 +2970,9 @@
      goto/16 :goto_2
  
      :sswitch_e
@@ -4059,7 +5547,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2900,9 +2985,9 @@
+@@ -2900,9 +2986,9 @@
      goto/16 :goto_2
  
      :sswitch_f
@@ -4071,7 +5559,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2916,9 +3001,9 @@
+@@ -2916,9 +3002,9 @@
      goto/16 :goto_2
  
      :sswitch_10
@@ -4083,7 +5571,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2932,9 +3017,9 @@
+@@ -2932,9 +3018,9 @@
      goto/16 :goto_2
  
      :sswitch_11
@@ -4095,7 +5583,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2948,9 +3033,9 @@
+@@ -2948,9 +3034,9 @@
      goto/16 :goto_2
  
      :sswitch_12
@@ -4107,7 +5595,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2964,9 +3049,9 @@
+@@ -2964,9 +3050,9 @@
      goto/16 :goto_2
  
      :sswitch_13
@@ -4119,7 +5607,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2980,9 +3065,9 @@
+@@ -2980,9 +3066,9 @@
      goto/16 :goto_2
  
      :sswitch_14
@@ -4131,7 +5619,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -2996,9 +3081,9 @@
+@@ -2996,9 +3082,9 @@
      goto/16 :goto_2
  
      :sswitch_15
@@ -4143,7 +5631,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3012,9 +3097,9 @@
+@@ -3012,9 +3098,9 @@
      goto/16 :goto_2
  
      :sswitch_16
@@ -4155,7 +5643,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3028,9 +3113,9 @@
+@@ -3028,9 +3114,9 @@
      goto/16 :goto_2
  
      :sswitch_17
@@ -4167,7 +5655,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3044,9 +3129,9 @@
+@@ -3044,9 +3130,9 @@
      goto/16 :goto_2
  
      :sswitch_18
@@ -4179,7 +5667,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3060,9 +3145,9 @@
+@@ -3060,9 +3146,9 @@
      goto/16 :goto_2
  
      :sswitch_19
@@ -4191,7 +5679,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3076,9 +3161,9 @@
+@@ -3076,9 +3162,9 @@
      goto/16 :goto_2
  
      :sswitch_1a
@@ -4203,7 +5691,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3092,9 +3177,9 @@
+@@ -3092,9 +3178,9 @@
      goto/16 :goto_2
  
      :sswitch_1b
@@ -4215,7 +5703,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3108,9 +3193,9 @@
+@@ -3108,9 +3194,9 @@
      goto :goto_2
  
      :sswitch_1c
@@ -4227,7 +5715,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3124,9 +3209,9 @@
+@@ -3124,9 +3210,9 @@
      goto :goto_2
  
      :sswitch_1d
@@ -4239,7 +5727,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3140,9 +3225,9 @@
+@@ -3140,9 +3226,9 @@
      goto :goto_2
  
      :sswitch_1e
@@ -4251,7 +5739,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3156,9 +3241,9 @@
+@@ -3156,9 +3242,9 @@
      goto :goto_2
  
      :sswitch_1f
@@ -4263,7 +5751,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3172,9 +3257,9 @@
+@@ -3172,9 +3258,9 @@
      goto :goto_2
  
      :sswitch_20
@@ -4275,7 +5763,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3188,9 +3273,9 @@
+@@ -3188,9 +3274,9 @@
      goto :goto_2
  
      :sswitch_21
@@ -4287,7 +5775,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3204,9 +3289,9 @@
+@@ -3204,9 +3290,9 @@
      goto :goto_2
  
      :sswitch_22
@@ -4299,7 +5787,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v1
  
-@@ -3220,7 +3305,7 @@
+@@ -3220,7 +3306,7 @@
      :goto_2
      packed-switch v1, :pswitch_data_0
  
@@ -4308,7 +5796,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_0
      invoke-static {}, Lcom/samsung/android/settings/Rune;->supportNavigationBar()Z
-@@ -3233,7 +3318,7 @@
+@@ -3233,7 +3319,7 @@
  
      invoke-static {v13, v14, v0}, Lcom/samsung/android/settings/eternal/provider/items/ConnectedDevicesItem$$ExternalSyntheticOutline0;->m(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)V
  
@@ -4317,7 +5805,7 @@ index 627d8dc0..e95c22a1 100644
  
      :cond_24
      iput-object v11, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mResultType:Lcom/samsung/android/lib/episode/SceneResult$ResultType;
-@@ -3242,7 +3327,7 @@
+@@ -3242,7 +3328,7 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -4326,7 +5814,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_1
      iget-object v0, v3, Lcom/samsung/android/lib/episode/SourceInfo;->mOneUIVersion:Ljava/lang/String;
-@@ -3277,23 +3362,38 @@
+@@ -3277,23 +3363,38 @@
  
      invoke-static {v13, v1, v0}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -4368,7 +5856,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_3
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
-@@ -3310,7 +3410,7 @@
+@@ -3310,7 +3411,7 @@
  
      invoke-static {v13, v2, v0, v1}, Landroid/provider/Settings$System;->putLong(Landroid/content/ContentResolver;Ljava/lang/String;J)Z
  
@@ -4377,7 +5865,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_4
      const/4 v1, 0x0
-@@ -3319,7 +3419,7 @@
+@@ -3319,7 +3420,7 @@
  
      move-result v3
  
@@ -4386,7 +5874,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -3335,9 +3435,9 @@
+@@ -3335,9 +3436,9 @@
  
      const/4 v1, 0x1
  
@@ -4398,7 +5886,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/4 v1, 0x2
  
-@@ -3345,37 +3445,37 @@
+@@ -3345,37 +3446,37 @@
  
      goto :goto_3
  
@@ -4446,7 +5934,7 @@ index 627d8dc0..e95c22a1 100644
      const/4 v1, 0x1
  
      :goto_4
-@@ -3383,7 +3483,7 @@
+@@ -3383,7 +3484,7 @@
  
      move-result v5
  
@@ -4455,7 +5943,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/4 v5, 0x0
  
-@@ -3391,7 +3491,7 @@
+@@ -3391,7 +3492,7 @@
  
      goto :goto_5
  
@@ -4464,7 +5952,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v13, v4, v3}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
      :goto_5
-@@ -3399,7 +3499,7 @@
+@@ -3399,7 +3500,7 @@
  
      move-result v3
  
@@ -4473,7 +5961,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string v3, "coverRefreshRateMode"
  
-@@ -3411,7 +3511,7 @@
+@@ -3411,7 +3512,7 @@
  
      move-result v3
  
@@ -4482,7 +5970,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v2}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -3425,9 +3525,9 @@
+@@ -3425,9 +3526,9 @@
  
      move-result v3
  
@@ -4494,7 +5982,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/4 v1, 0x2
  
-@@ -3435,60 +3535,60 @@
+@@ -3435,60 +3536,60 @@
  
      goto :goto_6
  
@@ -4571,7 +6059,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_5
      new-instance v1, Lcom/samsung/android/settings/eternal/provider/items/DisplayItem$CameraCutoutBackupAndRestore;
-@@ -3499,7 +3599,7 @@
+@@ -3499,7 +3600,7 @@
  
      invoke-virtual {v1, v2}, Lcom/samsung/android/settings/eternal/provider/items/DisplayItem$CameraCutoutBackupAndRestore;->putToDeviceFromAgent(Lcom/samsung/android/lib/episode/Scene;)V
  
@@ -4580,7 +6068,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_6
      const-string v1, "In TaskBar Recent Apps Restore Case"
-@@ -3514,7 +3614,7 @@
+@@ -3514,7 +3615,7 @@
  
      move-result v2
  
@@ -4589,7 +6077,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v7, v8}, Lcom/samsung/android/util/SemLog;->e(Ljava/lang/String;Ljava/lang/String;)I
  
-@@ -3524,14 +3624,14 @@
+@@ -3524,14 +3625,14 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -4607,7 +6095,7 @@ index 627d8dc0..e95c22a1 100644
  
      new-instance v1, Ljava/lang/StringBuilder;
  
-@@ -3549,9 +3649,9 @@
+@@ -3549,9 +3650,9 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->e(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -4619,7 +6107,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
  
      move-result-object v0
-@@ -3560,13 +3660,13 @@
+@@ -3560,13 +3661,13 @@
  
      move-result-object v0
  
@@ -4635,7 +6123,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-virtual {v0}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
  
-@@ -3576,19 +3676,19 @@
+@@ -3576,19 +3677,19 @@
  
      move-result v1
  
@@ -4659,7 +6147,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
  
      move-result v1
-@@ -3615,16 +3715,16 @@
+@@ -3615,16 +3716,16 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->e(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -4679,7 +6167,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
  
-@@ -3632,20 +3732,20 @@
+@@ -3632,20 +3733,20 @@
  
      const/4 v2, 0x1
  
@@ -4704,7 +6192,7 @@ index 627d8dc0..e95c22a1 100644
      :goto_7
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
  
-@@ -3671,7 +3771,7 @@
+@@ -3671,7 +3772,7 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->e(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -4713,7 +6201,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_7
      sget-object v0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
-@@ -3682,14 +3782,14 @@
+@@ -3682,14 +3783,14 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -4730,7 +6218,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v0}, Lcom/samsung/android/settings/eternal/provider/items/DisplayItem;->getFontFileName(Landroid/content/Context;)Ljava/lang/String;
  
-@@ -3699,15 +3799,15 @@
+@@ -3699,15 +3800,15 @@
  
      move-result v1
  
@@ -4749,7 +6237,7 @@ index 627d8dc0..e95c22a1 100644
      const-string v1, "name"
  
      invoke-virtual {v2, v1}, Lcom/samsung/android/lib/episode/Scene;->getAttribute(Ljava/lang/String;)Ljava/lang/String;
-@@ -3720,7 +3820,7 @@
+@@ -3720,7 +3821,7 @@
  
      move-result v3
  
@@ -4758,7 +6246,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v0, v2}, Lcom/samsung/android/settings/display/SecDisplayUtils;->applyFlipFonts(Landroid/content/Context;Ljava/lang/String;)V
  
-@@ -3728,9 +3828,9 @@
+@@ -3728,9 +3829,9 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -4770,7 +6258,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v0}, Lcom/samsung/android/settings/flipfont/FontListAdapter;->getInstanceFontListAdapter(Landroid/content/Context;)Lcom/samsung/android/settings/flipfont/FontListAdapter;
  
      move-result-object v3
-@@ -3744,7 +3844,7 @@
+@@ -3744,7 +3845,7 @@
  
      move-result v4
  
@@ -4779,7 +6267,7 @@ index 627d8dc0..e95c22a1 100644
  
      iget-object v4, v3, Lcom/samsung/android/settings/flipfont/FontListAdapter;->mFontNames:Ljava/util/ArrayList;
  
-@@ -3758,7 +3858,7 @@
+@@ -3758,7 +3859,7 @@
  
      move-result v4
  
@@ -4788,7 +6276,7 @@ index 627d8dc0..e95c22a1 100644
  
      iget-object v3, v3, Lcom/samsung/android/settings/flipfont/FontListAdapter;->mFontPackageNames:Ljava/util/ArrayList;
  
-@@ -3772,14 +3872,14 @@
+@@ -3772,14 +3873,14 @@
  
      goto :goto_9
  
@@ -4805,7 +6293,7 @@ index 627d8dc0..e95c22a1 100644
      move-object/from16 v9, v23
  
      :goto_9
-@@ -3787,22 +3887,22 @@
+@@ -3787,22 +3888,22 @@
  
      move-result v2
  
@@ -4833,7 +6321,7 @@ index 627d8dc0..e95c22a1 100644
      :goto_a
      new-instance v0, Ljava/lang/StringBuilder;
  
-@@ -3822,23 +3922,23 @@
+@@ -3822,23 +3923,23 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -4861,7 +6349,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
  
-@@ -3852,44 +3952,44 @@
+@@ -3852,44 +3953,44 @@
  
      move-result v0
  
@@ -4914,7 +6402,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_b
      sget-object v0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
-@@ -3900,7 +4000,7 @@
+@@ -3900,7 +4001,7 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -4923,7 +6411,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_c
      sget-object v0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
-@@ -3909,20 +4009,20 @@
+@@ -3909,20 +4010,20 @@
  
      invoke-static {v13, v14, v0}, Lcom/samsung/android/settings/asbase/vibration/SecSoundDeviceVibrationController$$ExternalSyntheticOutline0;->m(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)V
  
@@ -4949,7 +6437,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result-object v4
  
-@@ -3950,7 +4050,7 @@
+@@ -3950,7 +4051,7 @@
  
      move-result v6
  
@@ -4958,7 +6446,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v1}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -3968,22 +4068,22 @@
+@@ -3968,22 +4069,22 @@
  
      move-result v8
  
@@ -4985,7 +6473,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v3}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -3999,7 +4099,7 @@
+@@ -3999,7 +4100,7 @@
  
      goto :goto_c
  
@@ -4994,7 +6482,7 @@ index 627d8dc0..e95c22a1 100644
      const/4 v3, 0x1
  
      :goto_c
-@@ -4009,7 +4109,7 @@
+@@ -4009,7 +4110,7 @@
  
      const-wide/16 v11, 0x0
  
@@ -5003,7 +6491,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v4}, Ljava/lang/Long;->valueOf(Ljava/lang/String;)Ljava/lang/Long;
  
-@@ -4027,11 +4127,11 @@
+@@ -4027,11 +4128,11 @@
  
      cmp-long v4, v7, v11
  
@@ -5017,7 +6505,7 @@ index 627d8dc0..e95c22a1 100644
  
      long-to-int v4, v7
  
-@@ -4047,16 +4147,16 @@
+@@ -4047,16 +4148,16 @@
  
      goto :goto_d
  
@@ -5037,7 +6525,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v5}, Ljava/lang/Long;->valueOf(Ljava/lang/String;)Ljava/lang/Long;
  
-@@ -4072,11 +4172,11 @@
+@@ -4072,11 +4173,11 @@
  
      cmp-long v6, v4, v11
  
@@ -5051,7 +6539,7 @@ index 627d8dc0..e95c22a1 100644
  
      long-to-int v4, v4
  
-@@ -4090,33 +4190,33 @@
+@@ -4090,33 +4191,33 @@
  
      invoke-virtual {v0, v4}, Landroid/app/UiModeManager;->setCustomNightModeEnd(Ljava/time/LocalTime;)V
  
@@ -5091,7 +6579,7 @@ index 627d8dc0..e95c22a1 100644
      const/16 v16, 0x3
  
      :goto_e
-@@ -4124,7 +4224,7 @@
+@@ -4124,7 +4225,7 @@
  
      goto :goto_f
  
@@ -5100,7 +6588,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
      move-result-object v1
-@@ -4133,26 +4233,26 @@
+@@ -4133,26 +4234,26 @@
  
      move-result v1
  
@@ -5131,7 +6619,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4164,13 +4264,13 @@
+@@ -4164,13 +4265,13 @@
  
      const/4 v8, -0x1
  
@@ -5147,7 +6635,7 @@ index 627d8dc0..e95c22a1 100644
      const-string v3, "navigation_bar_gesture_while_hidden"
  
      invoke-static {v13, v3, v1}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
-@@ -4205,17 +4305,17 @@
+@@ -4205,17 +4306,17 @@
  
      const-string/jumbo v8, "sem_bottom_gesture_restored"
  
@@ -5168,7 +6656,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v3}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4225,13 +4325,13 @@
+@@ -4225,13 +4326,13 @@
  
      move-result v9
  
@@ -5184,7 +6672,7 @@ index 627d8dc0..e95c22a1 100644
      const/4 v6, 0x0
  
      invoke-static {v13, v8, v6}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
-@@ -4243,16 +4343,16 @@
+@@ -4243,16 +4344,16 @@
  
      const-string v8, "navigation_bar_gesture_detail_type"
  
@@ -5204,7 +6692,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string v1, "gestureDetailType is empty."
  
-@@ -4260,13 +4360,13 @@
+@@ -4260,13 +4361,13 @@
  
      invoke-static {v13, v8, v6}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -5220,7 +6708,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v2}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4292,29 +4392,29 @@
+@@ -4292,29 +4393,29 @@
  
      invoke-static {v13, v2, v1}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -5255,7 +6743,7 @@ index 627d8dc0..e95c22a1 100644
      move-object/from16 v1, v24
  
      const/4 v5, 0x0
-@@ -4323,7 +4423,7 @@
+@@ -4323,7 +4424,7 @@
  
      move-result v1
  
@@ -5264,7 +6752,7 @@ index 627d8dc0..e95c22a1 100644
  
      new-instance v1, Lcom/samsung/android/settings/navigationbar/NavigationBarOverlayInteractor;
  
-@@ -4331,23 +4431,23 @@
+@@ -4331,23 +4432,23 @@
  
      invoke-virtual {v1}, Lcom/samsung/android/settings/navigationbar/NavigationBarOverlayInteractor;->setInteractionMode()V
  
@@ -5293,7 +6781,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_f
      new-instance v0, Ljava/lang/StringBuilder;
-@@ -4384,7 +4484,7 @@
+@@ -4384,7 +4485,7 @@
  
      const-string/jumbo v2, "simple_status_bar"
  
@@ -5302,7 +6790,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v0}, Lcom/samsung/android/settings/eternal/utils/EternalUtils;->getOneUIVersionInt(Ljava/lang/String;)I
  
-@@ -4392,7 +4492,7 @@
+@@ -4392,7 +4493,7 @@
  
      const v3, 0x11170
  
@@ -5311,7 +6799,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4404,15 +4504,15 @@
+@@ -4404,15 +4505,15 @@
  
      const/4 v3, 0x2
  
@@ -5330,7 +6818,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
      move-result-object v0
-@@ -4423,7 +4523,7 @@
+@@ -4423,7 +4524,7 @@
  
      invoke-static {v13, v2, v0, v1}, Landroid/provider/Settings$System;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
  
@@ -5339,7 +6827,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_10
      const/4 v6, 0x1
-@@ -4434,31 +4534,31 @@
+@@ -4434,31 +4535,31 @@
  
      invoke-virtual {v1, v2}, Lcom/samsung/android/settings/eternal/provider/items/DisplayItem$CameraCutoutBackupAndRestore;->putToDeviceFromAgent(Lcom/samsung/android/lib/episode/Scene;)V
  
@@ -5376,7 +6864,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/4 v8, -0x1
  
-@@ -4470,10 +4570,6 @@
+@@ -4470,10 +4571,6 @@
  
      move-result-object v1
  
@@ -5387,7 +6875,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-virtual {v2, v5}, Lcom/samsung/android/lib/episode/Scene;->getAttribute(Ljava/lang/String;)Ljava/lang/String;
  
      move-result-object v5
-@@ -4482,6 +4578,10 @@
+@@ -4482,6 +4579,10 @@
  
      move-result-object v4
  
@@ -5398,7 +6886,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-virtual {v2, v7}, Lcom/samsung/android/lib/episode/Scene;->getAttribute(Ljava/lang/String;)Ljava/lang/String;
  
      move-result-object v7
-@@ -4502,24 +4602,24 @@
+@@ -4502,24 +4603,24 @@
  
      invoke-virtual {v2, v12}, Lcom/samsung/android/lib/episode/Scene;->getAttribute(Ljava/lang/String;)Ljava/lang/String;
  
@@ -5431,7 +6919,7 @@ index 627d8dc0..e95c22a1 100644
  
      :goto_12
      invoke-static {}, Lcom/samsung/android/settings/Rune;->supportBlueLightFilterAdaptiveMode()Z
-@@ -4530,7 +4630,7 @@
+@@ -4530,7 +4631,7 @@
  
      const-string v15, "blue_light_filter_type"
  
@@ -5440,7 +6928,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string/jumbo v8, "turnOnAsAdaptive"
  
-@@ -4542,20 +4642,20 @@
+@@ -4542,20 +4643,20 @@
  
      move-result v8
  
@@ -5468,7 +6956,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4567,11 +4667,11 @@
+@@ -4567,11 +4668,11 @@
  
      const/4 v8, 0x1
  
@@ -5482,7 +6970,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v13, v12, v8}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
-@@ -4581,85 +4681,85 @@
+@@ -4581,85 +4682,85 @@
  
      goto :goto_15
  
@@ -5598,7 +7086,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v9}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4669,52 +4769,52 @@
+@@ -4669,52 +4770,52 @@
  
      move-result v8
  
@@ -5666,7 +7154,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static/range {p2 .. p2}, Ljava/lang/Long;->valueOf(Ljava/lang/String;)Ljava/lang/Long;
  
-@@ -4724,16 +4824,16 @@
+@@ -4724,16 +4825,16 @@
  
      move-result-wide v1
  
@@ -5687,7 +7175,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v7}, Ljava/lang/Long;->valueOf(Ljava/lang/String;)Ljava/lang/Long;
  
-@@ -4743,22 +4843,22 @@
+@@ -4743,22 +4844,22 @@
  
      move-result-wide v1
  
@@ -5717,7 +7205,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result-object v2
  
-@@ -4766,24 +4866,24 @@
+@@ -4766,24 +4867,24 @@
  
      move-result v2
  
@@ -5749,7 +7237,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v13, v14, v1}, Lcom/samsung/android/settings/asbase/vibration/SecSoundDeviceVibrationController$$ExternalSyntheticOutline0;->m(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)V
  
      :goto_18
-@@ -4793,31 +4893,31 @@
+@@ -4793,31 +4894,31 @@
  
      const-string v3, "com.samsung.android.bluelightfilter"
  
@@ -5791,7 +7279,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -4827,7 +4927,7 @@
+@@ -4827,7 +4928,7 @@
  
      move-result v4
  
@@ -5800,7 +7288,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/16 v4, 0x18
  
-@@ -4835,30 +4935,30 @@
+@@ -4835,30 +4936,30 @@
  
      goto :goto_19
  
@@ -5841,7 +7329,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result-object v4
  
-@@ -4868,13 +4968,13 @@
+@@ -4868,13 +4969,13 @@
  
      const/4 v5, 0x2
  
@@ -5857,7 +7345,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
      move-result-object v4
-@@ -4883,7 +4983,7 @@
+@@ -4883,7 +4984,7 @@
  
      move-result v4
  
@@ -5866,7 +7354,7 @@ index 627d8dc0..e95c22a1 100644
  
      const/16 v4, 0x18
  
-@@ -4891,16 +4991,16 @@
+@@ -4891,16 +4992,16 @@
  
      goto :goto_19
  
@@ -5886,7 +7374,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-object/from16 v0, v23
  
-@@ -4908,7 +5008,7 @@
+@@ -4908,7 +5009,7 @@
  
      move-result v0
  
@@ -5895,7 +7383,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {}, Lcom/samsung/android/feature/SemFloatingFeature;->getInstance()Lcom/samsung/android/feature/SemFloatingFeature;
  
-@@ -4920,15 +5020,15 @@
+@@ -4920,15 +5021,15 @@
  
      move-result v0
  
@@ -5914,7 +7402,7 @@ index 627d8dc0..e95c22a1 100644
  
      move-result v0
  
-@@ -4964,7 +5064,7 @@
+@@ -4964,7 +5065,7 @@
  
      invoke-virtual {v2, v3, v0, v1}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
  
@@ -5923,7 +7411,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_13
      invoke-static {v14}, Ljava/lang/Long;->valueOf(Ljava/lang/String;)Ljava/lang/Long;
-@@ -4979,14 +5079,14 @@
+@@ -4979,14 +5080,14 @@
  
      invoke-static {v13, v2, v0, v1}, Landroid/provider/Settings$System;->putLong(Landroid/content/ContentResolver;Ljava/lang/String;J)Z
  
@@ -5940,7 +7428,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Ljava/lang/String;)Ljava/lang/Boolean;
  
-@@ -5000,16 +5100,16 @@
+@@ -5000,16 +5101,16 @@
  
      invoke-static {v13, v1, v0}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -5960,7 +7448,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_15
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
-@@ -5018,20 +5118,20 @@
+@@ -5018,20 +5119,20 @@
  
      const/4 v2, 0x7
  
@@ -5985,7 +7473,7 @@ index 627d8dc0..e95c22a1 100644
      move v8, v1
  
      :goto_1a
-@@ -5055,22 +5155,22 @@
+@@ -5055,22 +5156,22 @@
  
      invoke-static {v0, v1}, Lcom/samsung/android/settings/display/SecDisplayUtils;->writeFontScaleDBAllUser(Landroid/content/Context;F)V
  
@@ -6012,7 +7500,7 @@ index 627d8dc0..e95c22a1 100644
      const/4 v15, 0x0
  
      :goto_1b
-@@ -5080,35 +5180,35 @@
+@@ -5080,35 +5181,35 @@
  
      invoke-static {v0, v15}, Lcom/samsung/android/settings/display/SecDisplayUtils;->writeFontWeightDBAllUser(Landroid/content/Context;I)V
  
@@ -6054,7 +7542,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string/jumbo v1, "screenBrightness"
  
-@@ -5126,22 +5226,22 @@
+@@ -5126,22 +5227,22 @@
  
      move-result v3
  
@@ -6081,7 +7569,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v2}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5177,41 +5277,41 @@
+@@ -5177,41 +5278,41 @@
  
      invoke-static {v0, v2, v1}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -6130,7 +7618,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_19
      invoke-virtual {v0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
-@@ -5224,7 +5324,7 @@
+@@ -5224,7 +5325,7 @@
  
      move-result v0
  
@@ -6139,7 +7627,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Boolean;->valueOf(Ljava/lang/String;)Ljava/lang/Boolean;
  
-@@ -5238,7 +5338,7 @@
+@@ -5238,7 +5339,7 @@
  
      invoke-static {v13, v1, v0}, Landroid/provider/Settings$Secure;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -6148,7 +7636,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string/jumbo v0, "screenSaverComponent"
  
-@@ -5250,120 +5350,87 @@
+@@ -5250,120 +5351,87 @@
  
      invoke-static {v13, v1, v0}, Landroid/provider/Settings$Secure;->putString(Landroid/content/ContentResolver;Ljava/lang/String;Ljava/lang/String;)Z
  
@@ -6297,7 +7785,7 @@ index 627d8dc0..e95c22a1 100644
      new-instance v1, Ljava/lang/StringBuilder;
  
      const-string v2, "Device type is different or currently in DEX mode, Skip KEY_DISPLAY_SCREEN_ZOOM, "
-@@ -5388,38 +5455,7 @@
+@@ -5388,38 +5456,7 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -6337,7 +7825,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_1c
      const/4 v8, -0x1
-@@ -5428,7 +5464,7 @@
+@@ -5428,7 +5465,7 @@
  
      move-result v1
  
@@ -6346,7 +7834,7 @@ index 627d8dc0..e95c22a1 100644
  
      new-instance v1, Lcom/samsung/android/settings/display/ScreenModeSettingManager;
  
-@@ -5482,7 +5518,7 @@
+@@ -5482,7 +5519,7 @@
  
      move-result v9
  
@@ -6355,7 +7843,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5510,31 +5546,31 @@
+@@ -5510,31 +5547,31 @@
  
      move-result v9
  
@@ -6394,7 +7882,7 @@ index 627d8dc0..e95c22a1 100644
      const/4 v9, 0x4
  
      const/4 v12, 0x3
-@@ -5543,124 +5579,124 @@
+@@ -5543,124 +5580,124 @@
  
      move-result v14
  
@@ -6560,7 +8048,7 @@ index 627d8dc0..e95c22a1 100644
      new-instance v0, Ljava/lang/StringBuilder;
  
      const-string v8, "Screen Mode restore Value: "
-@@ -5675,13 +5711,13 @@
+@@ -5675,13 +5712,13 @@
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -6578,7 +8066,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-virtual {v1, v9}, Lcom/samsung/android/settings/display/ScreenModeSettingManager;->setScreenMode(I)V
  
-@@ -5689,7 +5725,7 @@
+@@ -5689,7 +5726,7 @@
  
      move-result v0
  
@@ -6587,7 +8075,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v3}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5719,14 +5755,14 @@
+@@ -5719,14 +5756,14 @@
  
      invoke-static {v13, v1, v0, v3}, Landroid/provider/Settings$System;->putIntForUser(Landroid/content/ContentResolver;Ljava/lang/String;II)Z
  
@@ -6604,7 +8092,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v4}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5736,17 +5772,17 @@
+@@ -5736,17 +5773,17 @@
  
      move-result v0
  
@@ -6626,7 +8114,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v5}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5756,17 +5792,17 @@
+@@ -5756,17 +5793,17 @@
  
      move-result v3
  
@@ -6648,7 +8136,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v6}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -5776,26 +5812,26 @@
+@@ -5776,26 +5813,26 @@
  
      move-result v4
  
@@ -6686,7 +8174,7 @@ index 627d8dc0..e95c22a1 100644
      new-instance v1, Ljava/lang/StringBuilder;
  
      const-string v5, "Screen Mode display temperature red: "
-@@ -5838,11 +5874,11 @@
+@@ -5838,11 +5875,11 @@
  
      invoke-static {v7, v1}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
  
@@ -6701,7 +8189,7 @@ index 627d8dc0..e95c22a1 100644
  
      const-string/jumbo v1, "sec_display_temperature_red"
  
-@@ -5856,31 +5892,31 @@
+@@ -5856,31 +5893,31 @@
  
      invoke-static {v13, v0, v4}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
  
@@ -6741,7 +8229,7 @@ index 627d8dc0..e95c22a1 100644
      const-string v0, "Screen Mode wrong restore value"
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
-@@ -5891,9 +5927,9 @@
+@@ -5891,9 +5928,9 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -6753,7 +8241,7 @@ index 627d8dc0..e95c22a1 100644
      const-string v0, "Screen Mode don\'t support restore"
  
      invoke-static {v7, v0}, Lcom/samsung/android/util/SemLog;->d(Ljava/lang/String;Ljava/lang/String;)I
-@@ -5904,108 +5940,108 @@
+@@ -5904,108 +5941,108 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -6898,7 +8386,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_1f
      move-object/from16 v1, v24
-@@ -6014,19 +6050,19 @@
+@@ -6014,19 +6051,19 @@
  
      move-result v2
  
@@ -6922,7 +8410,7 @@ index 627d8dc0..e95c22a1 100644
  
      new-instance v1, Lcom/samsung/android/settings/navigationbar/NavigationBarOverlayInteractor;
  
-@@ -6034,16 +6070,16 @@
+@@ -6034,16 +6071,16 @@
  
      invoke-virtual {v1}, Lcom/samsung/android/settings/navigationbar/NavigationBarOverlayInteractor;->setInteractionMode()V
  
@@ -6942,7 +8430,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_20
      const-string v1, "In TaskBar Restore Case"
-@@ -6058,7 +6094,7 @@
+@@ -6058,7 +6095,7 @@
  
      move-result v2
  
@@ -6951,7 +8439,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v8}, Lcom/samsung/android/settings/Log;->i(Ljava/lang/String;)V
  
-@@ -6068,14 +6104,14 @@
+@@ -6068,14 +6105,14 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -6969,7 +8457,7 @@ index 627d8dc0..e95c22a1 100644
  
      new-instance v1, Ljava/lang/StringBuilder;
  
-@@ -6093,9 +6129,9 @@
+@@ -6093,9 +6130,9 @@
  
      invoke-static {v0}, Lcom/samsung/android/settings/Log;->i(Ljava/lang/String;)V
  
@@ -6981,7 +8469,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
  
      move-result-object v2
-@@ -6108,7 +6144,7 @@
+@@ -6108,7 +6145,7 @@
  
      move-result-object v2
  
@@ -6990,7 +8478,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-virtual {v1}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
  
-@@ -6118,19 +6154,19 @@
+@@ -6118,19 +6155,19 @@
  
      move-result v2
  
@@ -7014,7 +8502,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
  
      move-result v0
-@@ -6157,40 +6193,38 @@
+@@ -6157,40 +6194,38 @@
  
      invoke-static {v0}, Lcom/samsung/android/settings/Log;->i(Ljava/lang/String;)V
  
@@ -7068,7 +8556,7 @@ index 627d8dc0..e95c22a1 100644
  
      sget-object v1, Lcom/samsung/android/settings/display/SecDisplayUtils;->mSupportedResolutions:Ljava/util/Set;
  
-@@ -6204,28 +6238,28 @@
+@@ -6204,28 +6239,28 @@
  
      move-result v0
  
@@ -7108,7 +8596,7 @@ index 627d8dc0..e95c22a1 100644
      invoke-static {v14}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
  
      move-result v1
-@@ -6250,7 +6284,7 @@
+@@ -6250,7 +6285,7 @@
  
      invoke-static {v0}, Lcom/samsung/android/settings/Log;->i(Ljava/lang/String;)V
  
@@ -7117,7 +8605,7 @@ index 627d8dc0..e95c22a1 100644
  
      :pswitch_21
      sget-object v0, Lcom/samsung/android/settings/Rune;->COMMON_CONFIG_PACKAGE_NAME_SMART_MANAGER:Ljava/lang/String;
-@@ -6261,14 +6295,14 @@
+@@ -6261,14 +6296,14 @@
  
      iput-object v0, v10, Lcom/samsung/android/lib/episode/SceneResult$Builder;->mErrorType:Lcom/samsung/android/lib/episode/SceneResult$ErrorType;
  
@@ -7134,7 +8622,7 @@ index 627d8dc0..e95c22a1 100644
  
      invoke-static {v14}, Ljava/lang/Integer;->valueOf(Ljava/lang/String;)Ljava/lang/Integer;
  
-@@ -6280,25 +6314,23 @@
+@@ -6280,25 +6315,23 @@
  
      invoke-static {v0, v1}, Lcom/samsung/android/settings/display/SecDisplayUtils;->setChargingInfoAlways(Landroid/content/Context;I)V
  
@@ -7164,6 +8652,35 @@ index 627d8dc0..e95c22a1 100644
      :sswitch_data_0
      .sparse-switch
          -0x7fd88b6c -> :sswitch_22
+diff --git a/smali_classes4/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali b/smali_classes4/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
+index dba388c7c..15643839f 100644
+--- a/smali_classes4/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
++++ b/smali_classes4/com/samsung/android/settings/homepage/TopLevelSamsungAccountPreferenceController.smali
+@@ -825,9 +825,9 @@
+ 
+     invoke-static {p1}, Ljava/util/Objects;->requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;
+ 
+-    new-instance v0, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;
++    new-instance v0, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;
+ 
+-    invoke-direct {v0, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda3;-><init>(Ljava/lang/String;)V
++    invoke-direct {v0, p1}, Lcom/android/settings/Utils$$ExternalSyntheticLambda4;-><init>(Ljava/lang/String;)V
+ 
+     invoke-interface {p0, v0}, Ljava/util/stream/Stream;->anyMatch(Ljava/util/function/Predicate;)Z
+ 
+diff --git a/smali_classes4/com/samsung/android/settings/lockscreen/LockUtils.smali b/smali_classes4/com/samsung/android/settings/lockscreen/LockUtils.smali
+index 2608d6ed0..49b7ce271 100644
+--- a/smali_classes4/com/samsung/android/settings/lockscreen/LockUtils.smali
++++ b/smali_classes4/com/samsung/android/settings/lockscreen/LockUtils.smali
+@@ -1364,7 +1364,7 @@
+ 
+     const-string v7, ", Locale="
+ 
+-    invoke-static {v5, v3, v6, v4, v7}, Lcom/android/settings/applications/manageapplications/ManageApplications$ApplicationsAdapter$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
++    invoke-static {v5, v3, v6, v4, v7}, Lcom/android/settings/Utils$$ExternalSyntheticOutline0;->m(Ljava/lang/String;ZLjava/lang/String;ZLjava/lang/String;)Ljava/lang/StringBuilder;
+ 
+     move-result-object v5
+ 
 -- 
-2.43.0
+2.51.0
 
